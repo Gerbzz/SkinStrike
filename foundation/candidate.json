@@ -1,10 +1,10 @@
-{
+﻿{
   "schema_version": 1,
   "purpose": "Reversible SkinStrike 3D foundation integration candidate",
   "upstream_url": "https://github.com/Aalzard/subcraft.git",
   "upstream_version": "0.8.4",
   "upstream_commit": "2f235b5029882f3802634aa6f246f6ba7ac1326e",
-  "candidate_commit": "0125fa139a69334c160a5575258c7ece1d421d9d",
+  "candidate_commit": "f319afbe3172ac82ce283d4431c2c1dce10466ec",
   "source_repository_url": "https://github.com/Gerbzz/SkinStrike.git",
   "source_branch": "upgrade/craft-20261225",
   "source_path": "foundation/subcraft",

@@ -1,4 +1,4 @@
-{
+﻿{
   "schema_version": 1,
   "upstream": {
     "repository": "https://github.com/Aalzard/subcraft.git",
@@ -78,7 +78,7 @@
     "upstream_commit": "2f235b5029882f3802634aa6f246f6ba7ac1326e",
     "commits_ahead": 2006,
     "hygiene_commit": "d73b8bb",
-    "candidate_commit": "0125fa139a69334c160a5575258c7ece1d421d9d",
+    "candidate_commit": "f319afbe3172ac82ce283d4431c2c1dce10466ec",
     "branch": "upgrade/craft-20261225",
     "scope": "Replayed SkinStrike candidate isolation, approved SkinStrike PNG/ICO/header branding, updater-off guards, and segment-aware export no-clobber publication onto Aalzard/subcraft 0.8.4. Removed upstream CI workflows, .claude, .signpath, and branding/. Kept LICENSE-MIT, LICENSE-APACHE, fonts, and CC0 starter-pack credits.",
     "notes": "storytold/texturecraft (b7ce09a0, v0.7.4) is a separate ArtCraft app with no SubCraft ancestry; retained Aalzard/subcraft 0.8.4 (MSRV 1.95) as SkinStrike's direct 3D foundation."
