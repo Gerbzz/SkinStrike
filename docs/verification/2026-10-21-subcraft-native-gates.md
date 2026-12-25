@@ -67,7 +67,7 @@ An Application Control policy has blocked this file. (os error 4551)
 ```
 
 Exact blocked file:
-`C:\Users\Neil's Room\Documents\Codex\2026-10-21\task-5\SkinStrike\.candidate\target-subcraft\debug\build\serde_core-524f7cebb8054fba\build-script-build.exe`
+`<repo>\.candidate\target-subcraft\debug\build\serde_core-524f7cebb8054fba\build-script-build.exe`
 
 SHA-256:
 `79C4EDAF118313B7C41EB1A20E70BC39B999D40F51FBF77F84EA9E1A2A8D57DB`

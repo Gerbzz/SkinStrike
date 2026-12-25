@@ -93,7 +93,7 @@ Latest source evidence:
 Runtime blocker (known not executed): approved command
 `cargo test --locked --offline --test project_save_conflicts -j 1` compiled its
 test target but Windows refused to execute
-`C:\Users\Neil's Room\Documents\Codex\2026-10-21\task-5\SkinStrike\target\debug\deps\project_save_conflicts-03558817f42cf99d.exe`:
+`<repo>\target\debug\deps\project_save_conflicts-03558817f42cf99d.exe`:
 **“An Application Control policy has blocked this file. (os error 4551)”**.
 The tool explicitly reported **“never executed.”** No retry, alternate binary
 location, policy change or bypass was attempted. Required next step is the

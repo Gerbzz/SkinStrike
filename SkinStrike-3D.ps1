@@ -31,7 +31,7 @@ if (-not (Test-Path -LiteralPath $cargoManifest -PathType Leaf)) {
 $sourceHead = (& git -C $source rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve candidate source commit.' }
 & git -C $source merge-base --is-ancestor $contract.upstream_commit HEAD
-if ($LASTEXITCODE -ne 0) { throw 'Candidate does not descend from the approved SubCraft 0.1.7 baseline.' }
+if ($LASTEXITCODE -ne 0) { throw 'Candidate does not descend from the approved SubCraft 0.8.4 baseline.' }
 $sourceDirty = -not [string]::IsNullOrWhiteSpace((& git -C $source status --porcelain=v1 | Out-String))
 if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect candidate source state.' }
 $treeEntry = (& git -C $root ls-tree HEAD -- 'foundation/subcraft' | Out-String).Trim()

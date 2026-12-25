@@ -1,0 +1,31 @@
+{
+  "id": "skinstrike",
+  "name": "SkinStrike",
+  "repo": "Gerbzz/SkinStrike",
+  "category": "Game & Texture Authoring",
+  "lane": "bucket_a",
+  "version": "0.8.4",
+  "upstream": "https://github.com/Aalzard/subcraft.git",
+  "upstream_commit": "2f235b5029882f3802634aa6f246f6ba7ac1326e",
+  "candidate_commit": "f319afbe3172ac82ce283d4431c2c1dce10466ec",
+  "stack": "Rust (eframe/egui + wgpu, SubCraft 0.8.4 3D foundation candidate)",
+  "binary_name": "SkinStrike.exe",
+  "launcher_script": "Launch-SkinStrike.ps1",
+  "legacy_binary_name": "skinstrike-ui.exe",
+  "legacy_cli_name": "skinstrike.exe",
+  "legacy_version": "0.1.0",
+  "portable_zip_pattern": "SkinStrike-windows-x64.zip",
+  "appdata_dir": "%LOCALAPPDATA%\\SkinStrike",
+  "release_workflow": ".github/workflows/release-windows.yml",
+  "publisher": "PWDS",
+  "bundle": "com.pwds.skinstrike",
+  "file_associations": [
+    ".subcraft",
+    ".obj",
+    ".gltf",
+    ".glb",
+    ".fbx",
+    ".ply",
+    ".stl"
+  ]
+}

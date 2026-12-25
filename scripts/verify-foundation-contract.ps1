@@ -29,18 +29,23 @@ if ($url -ne 'https://github.com/Gerbzz/SkinStrike.git' -or $url -ne $contract.s
     throw 'Candidate source must be fetchable from its declared preserved source repository.'
 }
 if ($contract.upstream_url -ne 'https://github.com/Aalzard/subcraft.git' -or
-    $contract.upstream_commit -ne '71e49fde7e4e1dba188a6589c9e5a139d1e3d9d5') {
+    $contract.upstream_commit -ne '2f235b5029882f3802634aa6f246f6ba7ac1326e') {
     throw 'Original SubCraft provenance changed.'
 }
 & git -C $source merge-base --is-ancestor $contract.upstream_commit HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Candidate lost its upstream ancestry.' }
-$deleted = Read-Git $source @('diff', '--no-renames', '--name-only', '--diff-filter=D', $contract.upstream_commit, 'HEAD')
-if ($deleted) { throw "Upstream files were deleted: $deleted" }
+$deleted = @((Read-Git $source @('diff', '--no-renames', '--name-only', '--diff-filter=D', $contract.upstream_commit, 'HEAD')) -split '\r?\n' | Where-Object { $_ })
+$unexpectedDeleted = @($deleted | Where-Object {
+    $_ -notmatch '^(\.claude/|\.github/workflows/|\.signpath/|branding/)'
+})
+if ($unexpectedDeleted.Count -gt 0) { throw "Unexpected upstream files were deleted: $($unexpectedDeleted -join ', ')" }
 $baselinePaths = (Read-Git $source @('ls-tree', '-r', '--name-only', $contract.upstream_commit)) -split '\r?\n'
-if ($baselinePaths.Count -ne 478) { throw 'Unexpected upstream baseline file inventory.' }
+if ($baselinePaths.Count -ne 2110) { throw "Unexpected upstream baseline file inventory: $($baselinePaths.Count)" }
 $immutable = @($baselinePaths | Where-Object {
-    $_ -match '\.(png|jpg|jpeg|svg|ttf|otf|woff2?|hdr|exr)$' -or
-    $_ -match '(?i)(^|/)(licen[cs]e[^/]*|copying[^/]*|notice[^/]*|credits[^/]*)$'
+    $_ -notmatch '^branding/' -and (
+        $_ -match '\.(png|jpg|jpeg|svg|ttf|otf|woff2?|hdr|exr)$' -or
+        $_ -match '(?i)(^|/)(licen[cs]e[^/]*|copying[^/]*|notice[^/]*|credits[^/]*)$'
+    )
 })
 if ($immutable.Count -eq 0) { throw 'No original asset/license paths were checked.' }
 $assetArguments = @('diff', '--name-only', $contract.upstream_commit, 'HEAD', '--') + $immutable
