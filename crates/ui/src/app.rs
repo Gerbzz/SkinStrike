@@ -948,7 +948,7 @@ mod launch_tests {
             dock: default_layout(), frames: 0, screenshot: None, screenshot_requested: false, popped_dock: None,
             pending_now: None, active_tabs: HashSet::new(), inspector_selection: None, test_crash: false, profile: None, view_profile: None, launch_theme: None,
         };
-        let title = dialogs::title(&app.state).trim_start_matches("SubCraft — ").to_string();
+        let title = dialogs::title(&app.state).trim_start_matches(format!("{} - ", theme::APP_NAME).as_str()).to_string();
         for width in [460.0, 1200.0] {
             let ctx = egui::Context::default(); theme::apply(&ctx);
             let mut output = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, 600.0))), ..Default::default() }, |ui| {
@@ -1757,9 +1757,8 @@ impl SubcraftApp {
             // Brand mark.
             // The only logo in the interface: the small mark beside the name.
             let (r, _) = ui.allocate_exact_size(egui::vec2(BRAND_MARK_SIZE, BRAND_MARK_SIZE), egui::Sense::hover());
-            let mark = theme::brand_mark(ui.ctx());
-            ui.painter().image(mark.id(), r, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
-            ui.label(RichText::new(tr("SubCraft")).font(theme::font_strong(14.0)).color(theme::TEXT()));
+            theme::brand_mark(ui, r);
+            ui.label(RichText::new(tr(theme::APP_NAME)).font(theme::font_strong(14.0)).color(theme::TEXT()));
             ui.add_space(10.0);
             self.menu(ui)
         }).inner;
@@ -1767,7 +1766,7 @@ impl SubcraftApp {
         let title_rect = egui::Rect::from_min_max(egui::pos2(left_edge + 8.0, bar.top()), egui::pos2(right_edge - 8.0, bar.bottom()));
         if title_rect.width() >= 80.0 {
             let title = dialogs::title(&self.state);
-            let name = title.trim_start_matches("SubCraft — ");
+            let name = title.trim_start_matches(format!("{} - ", theme::APP_NAME).as_str());
             let center = egui::pos2(bar.center().x.clamp(title_rect.left(), title_rect.right()), bar.center().y);
             ui.painter().with_clip_rect(title_rect.intersect(ui.clip_rect())).text(center, egui::Align2::CENTER_CENTER, name, theme::font(12.5), theme::TEXT_FAINT());
         }
@@ -2871,7 +2870,7 @@ impl eframe::App for SubcraftApp {
             dialogs::run_pending(&mut self.state, action, &ctx, now);
         }
         seal_after_widgets(&mut self.state.session, &ctx);
-        let title = dialogs::title(&self.state);
+        let title = dialogs::native_title(&self.state);
         if title != self.state.last_title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.state.last_title = title;

@@ -14,6 +14,11 @@ pub mod psd;
 pub mod scene;
 pub mod selection;
 pub mod template;
+mod destination;
+
+use destination::validate_names;
+#[cfg(not(target_arch = "wasm32"))]
+use destination::{preflight_directory, publish_output, stage_output};
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -148,6 +153,12 @@ pub enum ExportError {
     Archive(String),
     #[error("the export preset cannot be used: {0}")]
     Template(String),
+    #[error("unsafe output filename: {0:?}")]
+    UnsafeOutput(String),
+    #[error("duplicate output filename (including case aliases): {0}")]
+    DuplicateOutput(String),
+    #[error("output already exists; choose a new export folder: {0}")]
+    ExistingOutput(PathBuf),
 }
 
 /// File-system friendly name part.
@@ -837,19 +848,42 @@ pub fn coverage(mesh: &Mesh, material_slot: u32, size: u32) -> Vec<bool> {
     (0..s.triangle.len()).map(|i| s.covered(i)).collect()
 }
 
+fn validated_names(mesh_name: &str, sets: &[ExportTextureSet], settings: &ExportSettings) -> Result<Vec<String>, ExportError> {
+    let names: Vec<String> = plan(mesh_name, sets, settings).into_iter().map(|(_, name)| name).collect();
+    validate_names(&names)?;
+    Ok(names)
+}
+
 /// Write every applicable map of every texture set into `dir`. Returns the written files.
+///
+/// Native exports preflight the entire plan, then stage each complete map beside its
+/// destination and publish without replacement, including when a file appears after
+/// preflight. This is not a multi-file transaction: maps published before a later
+/// error remain. Browser callers retain the virtual-file/download-sink behavior.
 pub fn export(mesh: &Mesh, mesh_name: &str, sets: &[ExportTextureSet], settings: &ExportSettings, dir: &Path) -> Result<Vec<PathBuf>, ExportError> {
     // An empty folder is the process's working directory, wherever that happens to be.
     if dir.as_os_str().is_empty() {
         return Err(ExportError::Folder(dir.to_path_buf(), std::io::Error::new(std::io::ErrorKind::InvalidInput, "choose an export folder")));
     }
-    // Before anything is written: the second file would silently replace the first.
+    // Before anything is written: reject unsafe/colliding names and existing outputs.
     check_outputs(mesh_name, sets, settings)?;
+    let names = validated_names(mesh_name, sets, settings)?;
     subcraft_core::vfs::create_dir_all(dir).map_err(|e| ExportError::Folder(dir.to_path_buf(), e))?;
+    #[cfg(not(target_arch = "wasm32"))]
+    preflight_directory(dir, &names)?;
+    #[cfg(target_arch = "wasm32")]
+    let _ = names;
     let mut written = Vec::new();
     render_maps(mesh,mesh_name,sets,settings,|name,bytes| {
         let path=dir.join(name);
         if let Some(parent)=path.parent() {subcraft_core::vfs::create_dir_all(parent).map_err(|e|ExportError::Folder(parent.to_path_buf(),e))?;}
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let parent = path.parent().unwrap_or(dir);
+            let staged = stage_output(parent, bytes).map_err(|e| ExportError::Write(path.clone(), e.to_string()))?;
+            publish_output(staged, &path)?;
+        }
+        #[cfg(target_arch = "wasm32")]
         subcraft_core::vfs::write(&path,bytes).map_err(|e|ExportError::Write(path.clone(),e.to_string()))?;
         written.push(path);Ok(())
     })?;
@@ -861,11 +895,10 @@ pub struct TextureArchive {pub name: String,pub files: usize,pub bytes: Vec<u8>}
 
 pub fn archive(mesh: &Mesh, mesh_name: &str, sets: &[ExportTextureSet], settings: &ExportSettings) -> Result<TextureArchive,ExportError> {
     use std::io::{Cursor,Write};
+    validated_names(mesh_name, sets, settings)?;
     let mut zip=zip::ZipWriter::new(Cursor::new(Vec::new()));
-    let mut names=std::collections::HashSet::new();
     let options=zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
     let files=render_maps(mesh,mesh_name,sets,settings,|name,bytes| {
-        if name.contains('\\') || name.starts_with('/') || name.split('/').any(|p| p == "..") || !names.insert(name.to_string()) {return Err(ExportError::Archive(format!("invalid or duplicate output name: {name}")));}
         zip.start_file(name,options).map_err(|e|ExportError::Archive(e.to_string()))?;
         zip.write_all(bytes).map_err(|e|ExportError::Archive(e.to_string()))
     })?;

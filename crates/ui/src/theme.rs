@@ -761,29 +761,90 @@ pub fn dock_style(ui_style: &egui::Style) -> DockStyle {
     d
 }
 
-/// The header logo (orange square with the white ribbon-star mark), uploaded once per context.
-pub fn brand_mark(ctx: &egui::Context) -> egui::TextureHandle {
-    let id = egui::Id::new("subcraft-brand-mark");
-    if let Some(handle) = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id)) {
-        return handle;
+/// Candidate-facing product identity; the feature-off donor remains unchanged.
+#[cfg(feature = "skinstrike-candidate")]
+pub const APP_NAME: &str = "SkinStrike";
+#[cfg(not(feature = "skinstrike-candidate"))]
+pub const APP_NAME: &str = "SubCraft";
+
+/// The header logo, uploaded once per context (DPI-cached full canvas in candidate mode).
+pub fn brand_mark(ui: &mut egui::Ui, rect: egui::Rect) {
+    #[cfg(feature = "skinstrike-candidate")]
+    {
+        let pixels = (rect.width() * ui.ctx().pixels_per_point()).round().clamp(1.0, 512.0) as u32;
+        let id = egui::Id::new(("skinstrike-approved-header-logo", pixels));
+        let cached = ui.ctx().data_mut(|data| data.get_temp::<egui::TextureHandle>(id));
+        let texture = cached.unwrap_or_else(|| {
+            let image = header_image(pixels);
+            let texture = ui.ctx().load_texture("SkinStrike approved logo", image, egui::TextureOptions::LINEAR);
+            ui.ctx().data_mut(|data| data.insert_temp(id, texture.clone()));
+            texture
+        });
+        egui::Image::new((texture.id(), rect.size())).paint_at(ui, rect);
     }
-    let img = image::load_from_memory_with_format(include_bytes!("../assets/logo-mark.png"), image::ImageFormat::Png)
-        .expect("embedded logo is a valid PNG")
-        .into_rgba8();
-    let size = [img.width() as usize, img.height() as usize];
-    let color = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
-    let handle = ctx.load_texture("brand-mark", color, egui::TextureOptions::LINEAR);
-    ctx.data_mut(|d| d.insert_temp(id, handle.clone()));
-    handle
+    #[cfg(not(feature = "skinstrike-candidate"))]
+    {
+        let ctx = ui.ctx();
+        let id = egui::Id::new("subcraft-brand-mark");
+        let handle = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id)).unwrap_or_else(|| {
+            let img = image::load_from_memory_with_format(include_bytes!("../assets/logo-mark.png"), image::ImageFormat::Png)
+                .expect("embedded logo is a valid PNG")
+                .into_rgba8();
+            let size = [img.width() as usize, img.height() as usize];
+            let color = egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw());
+            let handle = ctx.load_texture("brand-mark", color, egui::TextureOptions::LINEAR);
+            ctx.data_mut(|d| d.insert_temp(id, handle.clone()));
+            handle
+        });
+        ui.painter().image(handle.id(), rect, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+    }
+}
+
+/// Full-canvas minification at the resolved physical size avoids sampling aliasing.
+#[cfg(feature = "skinstrike-candidate")]
+fn header_image(pixels: u32) -> egui::ColorImage {
+    let icon = app_icon();
+    let source = image::RgbaImage::from_raw(icon.width, icon.height, icon.rgba)
+        .expect("approved icon dimensions match its pixels");
+    let resized = image::imageops::resize(&source, pixels, pixels, image::imageops::FilterType::Lanczos3);
+    egui::ColorImage::from_rgba_unmultiplied([pixels as usize, pixels as usize], resized.as_raw())
 }
 
 /// Window / taskbar icon: the app artwork (same as the .exe, installer and Linux icon).
 pub fn app_icon() -> egui::IconData {
-    let img = image::load_from_memory_with_format(include_bytes!("../assets/icon.png"), image::ImageFormat::Png)
+    #[cfg(feature = "skinstrike-candidate")]
+    let png = include_bytes!("../../../assets/branding/SkinStrike.png").as_slice();
+    #[cfg(not(feature = "skinstrike-candidate"))]
+    let png = include_bytes!("../assets/icon.png").as_slice();
+    let img = image::load_from_memory_with_format(png, image::ImageFormat::Png)
         .expect("embedded icon is a valid PNG")
         .into_rgba8();
     let (width, height) = img.dimensions();
     egui::IconData { rgba: img.into_raw(), width, height }
+}
+
+#[cfg(all(test, feature = "skinstrike-candidate"))]
+mod candidate_branding_tests {
+    #[test]
+    fn header_art_resolves_physical_pixels_without_cropping() {
+        for size in [18, 22, 27, 36, 44, 54, 72] {
+            let image = super::header_image(size);
+            assert_eq!(image.size, [size as usize, size as usize]);
+            assert_eq!(image.pixels.len(), (size * size) as usize);
+            let approved = image::load_from_memory(include_bytes!("../../../assets/branding/SkinStrike.png"))
+                .expect("approved PNG").into_rgba8();
+            let expected = image::imageops::resize(&approved, size, size, image::imageops::FilterType::Lanczos3);
+            let expected = egui::ColorImage::from_rgba_unmultiplied([size as usize, size as usize], expected.as_raw());
+            assert_eq!(image.pixels, expected.pixels, "header must preserve the full approved canvas");
+        }
+    }
+    #[test]
+    fn native_icon_decodes_the_complete_approved_canvas() {
+        let icon = super::app_icon();
+        assert_eq!(super::APP_NAME, "SkinStrike");
+        assert_eq!((icon.width, icon.height), (512, 512));
+        assert_eq!(icon.rgba.len(), 512 * 512 * 4);
+    }
 }
 
 #[cfg(test)]

@@ -4,6 +4,8 @@
 //! logic lives in `subcraft-app`.
 
 pub mod app;
+#[cfg(feature = "skinstrike-candidate")]
+pub mod candidate;
 pub mod intro;
 pub mod bake_view;
 pub mod bug_report;
@@ -161,6 +163,8 @@ pub fn show_fatal(title: &str, text: &str) {
 /// if none works, a message window explains what to do (a packaged build has no console, so
 /// without it the app would simply vanish).
 pub fn run(options: LaunchOptions) -> eframe::Result {
+    #[cfg(feature = "skinstrike-candidate")]
+    candidate::environment().map_err(|error| eframe::Error::AppCreation(Box::new(std::io::Error::new(std::io::ErrorKind::InvalidInput, error))))?;
     let safe = subcraft_app::safe_mode::is_active();
     subcraft_render::caps::set_safe_mode(safe);
     if !safe { register_gpu_baking(); }
@@ -226,6 +230,20 @@ pub fn run(options: LaunchOptions) -> eframe::Result {
 }
 
 fn run_with_graphics(mut options: LaunchOptions, graphics: graphics::GraphicsUi, api: subcraft_app::graphics::GraphicsApi) -> eframe::Result {
+    #[cfg(feature = "skinstrike-candidate")]
+    let (title, persistence_path) = (
+        candidate::TITLE,
+        Some(candidate::environment().map_err(|error| eframe::Error::AppCreation(Box::new(std::io::Error::new(std::io::ErrorKind::InvalidInput, error))))?.persistence),
+    );
+    #[cfg(not(feature = "skinstrike-candidate"))]
+    let (title, persistence_path) = (
+        "SubCraft",
+        options
+            .screenshot
+            .as_ref()
+            .map(|_| std::env::temp_dir().join(format!("subcraft-screenshot-state-{}", std::process::id())))
+            .or_else(|| subcraft_core::portable::dir().map(|d| d.join("settings").join("app.ron"))),
+    );
     let mut wgpu_options = graphics::wgpu_options(api, graphics.environment_override, graphics.gpu.clone());
     if options.profile_view.is_some() {
         // Frame intervals must be costs, not the display's refresh.
@@ -234,7 +252,7 @@ fn run_with_graphics(mut options: LaunchOptions, graphics: graphics::GraphicsUi,
     options.graphics_startup = Some(graphics);
     let mut native = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("SubCraft")
+            .with_title(title)
             .with_icon(std::sync::Arc::new(theme::app_icon()))
             .with_inner_size(options.window_size.unwrap_or([1600.0, 940.0]))
             .with_min_inner_size([640.0, 420.0])
@@ -249,11 +267,7 @@ fn run_with_graphics(mut options: LaunchOptions, graphics: graphics::GraphicsUi,
         persist_window: !options.reset_layout && !subcraft_app::safe_mode::is_active(),
         // Portable mode (issue #759): preferences and layout live in the portable folder
         // (eframe takes the .ron file path here, not a folder).
-        persistence_path: options
-            .screenshot
-            .as_ref()
-            .map(|_| std::env::temp_dir().join(format!("subcraft-screenshot-state-{}", std::process::id())))
-            .or_else(|| subcraft_core::portable::dir().map(|d| d.join("settings").join("app.ron"))),
+        persistence_path,
         ..Default::default()
     };
     // Pen tablets on Wayland (issue #82): run under XWayland when asked and an X server exists.
@@ -266,7 +280,7 @@ fn run_with_graphics(mut options: LaunchOptions, graphics: graphics::GraphicsUi,
     }
     #[cfg(not(target_os = "linux"))]
     { let _ = &mut native; }
-    eframe::run_native("SubCraft", native, Box::new(move |cc| Ok(Box::new(SubcraftApp::new(cc, options)))))
+    eframe::run_native(title, native, Box::new(move |cc| Ok(Box::new(SubcraftApp::new(cc, options)))))
 }
 
 pub mod asset_preview;

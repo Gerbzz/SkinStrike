@@ -45,6 +45,12 @@ A crash report was saved in the SubCraft data folder (crashes). Please attach it
 
 fn run_app() -> anyhow::Result<()> {
     let cli: Vec<_> = std::env::args_os().skip(1).collect();
+    #[cfg(feature = "skinstrike-candidate")]
+    {
+        // Validate before logging/recovery or any updater action can touch disk.
+        subcraft_ui::candidate::environment().map_err(|error| anyhow::anyhow!("{error}"))?;
+        subcraft_ui::candidate::validate_arguments(&cli).map_err(|error| anyhow::anyhow!("{error}"))?;
+    }
     // Painter's `--version` / `-v`: print and leave before logging, safe mode or graphics start.
     if let Some(text) = info_text(&cli) {
         println!("{text}");
@@ -241,8 +247,9 @@ fn run_app() -> anyhow::Result<()> {
 /// Text for an information-only flag (`--version` / `-v`, as in Painter), or `None` to start the
 /// application. Only the first word counts, so a project named `-v` after other flags still opens.
 fn info_text(cli: &[std::ffi::OsString]) -> Option<String> {
+    let name = if cfg!(feature = "skinstrike-candidate") { "SkinStrike" } else { "SubCraft" };
     match cli.first()?.to_str()? {
-        "--version" | "-v" => Some(format!("SubCraft {}", env!("CARGO_PKG_VERSION"))),
+        "--version" | "-v" => Some(format!("{name} {}", env!("CARGO_PKG_VERSION"))),
         _ => None,
     }
 }
@@ -294,7 +301,8 @@ mod args_tests {
     #[test]
     fn version_flags_print_the_version_and_other_words_start_the_app() {
         let words = |w: &[&str]| w.iter().map(std::ffi::OsString::from).collect::<Vec<_>>();
-        let expected = format!("SubCraft {}", env!("CARGO_PKG_VERSION"));
+        let name = if cfg!(feature = "skinstrike-candidate") { "SkinStrike" } else { "SubCraft" };
+        let expected = format!("{name} {}", env!("CARGO_PKG_VERSION"));
         assert_eq!(info_text(&words(&["--version"])), Some(expected.clone()));
         assert_eq!(info_text(&words(&["-v"])), Some(expected));
         assert_eq!(info_text(&words(&[])), None);

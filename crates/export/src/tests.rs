@@ -44,6 +44,141 @@ fn archive_rejects_colliding_and_unsafe_output_names() {
     let mut settings=ExportSettings::default();settings.template.maps[0].suffix="../outside".into();assert!(archive(&mesh,"M",&[set()],&settings).is_err());
 }
 
+#[test]
+fn archive_rejects_case_aliases_in_output_names() {
+    let mesh = primitives::plane(2.0, 1);
+    let ch = channels();
+    let sets = ["Body", "body"].map(|name| ExportTextureSet { name, material_slot: 0, udim: None, channels: &ch, mesh_maps: None, mixing: subcraft_doc::MixingSettings::LEGACY });
+    assert!(matches!(archive(&mesh, "M", &sets, &ExportSettings::default()), Err(ExportError::DuplicateOutput(_))));
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+mod directory_safety {
+    use super::*;
+
+    fn test_set<'a>(name: &'a str, channels: &'a BTreeMap<ChannelKind, TiledImage>) -> ExportTextureSet<'a> {
+        ExportTextureSet { name, material_slot: 0, udim: None, channels, mesh_maps: None, mixing: subcraft_doc::MixingSettings::LEGACY }
+    }
+
+    #[test]
+    fn existing_output_is_preserved_before_any_map_is_written() {
+        let dir = tmp("safety-existing");
+        let mesh = primitives::plane(2.0, 1);
+        let ch = channels();
+        let sets = [test_set("Body", &ch)];
+        let destination = dir.join("M_Body_Height.png");
+        std::fs::write(&destination, b"existing artwork").unwrap();
+
+        let error = export(&mesh, "M", &sets, &ExportSettings::default(), &dir).unwrap_err();
+
+        assert!(matches!(error, ExportError::ExistingOutput(_)), "{error}");
+        assert_eq!(std::fs::read(&destination).unwrap(), b"existing artwork");
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn existing_output_with_different_case_is_preserved() {
+        let dir = tmp("safety-case");
+        let mesh = primitives::plane(2.0, 1);
+        let ch = channels();
+        let sets = [test_set("Body", &ch)];
+        let destination = dir.join("m_body_height.PNG");
+        std::fs::write(&destination, b"case variant").unwrap();
+
+        let error = export(&mesh, "M", &sets, &ExportSettings::default(), &dir).unwrap_err();
+
+        assert!(matches!(error, ExportError::ExistingOutput(_)), "{error}");
+        assert_eq!(std::fs::read(&destination).unwrap(), b"case variant");
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn existing_output_directory_is_not_replaced() {
+        let dir = tmp("safety-dir");
+        let mesh = primitives::plane(2.0, 1);
+        let ch = channels();
+        let sets = [test_set("Body", &ch)];
+        let destination = dir.join("M_Body_Height.png");
+        std::fs::create_dir(&destination).unwrap();
+        std::fs::write(destination.join("keep"), b"inside").unwrap();
+
+        assert!(matches!(
+            export(&mesh, "M", &sets, &ExportSettings::default(), &dir),
+            Err(ExportError::ExistingOutput(_))
+        ));
+        assert_eq!(std::fs::read(destination.join("keep")).unwrap(), b"inside");
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn colliding_set_names_are_rejected_before_creating_the_export_folder() {
+        let mesh = primitives::plane(2.0, 1);
+        let ch = channels();
+        for names in [["Same", "Same"], ["Body Set", "Body_Set"], ["Body", "body"], ["Straße", "STRASSE"]] {
+            let dir = std::env::temp_dir().join(format!("skinstrike-collide-{}-{}-{}", std::process::id(), names[0], names[1]));
+            let _ = std::fs::remove_dir_all(&dir);
+            let sets = names.map(|name| test_set(name, &ch));
+
+            let error = export(&mesh, "M", &sets, &ExportSettings::default(), &dir).unwrap_err();
+
+            assert!(matches!(error, ExportError::DuplicateOutput(_) | ExportError::Write(_, _)), "{names:?}: {error}");
+            assert!(!dir.exists(), "invalid plans must not create the export folder");
+        }
+    }
+
+    #[test]
+    fn unsafe_and_reserved_output_names_are_rejected_before_export() {
+        let names = ["../outside.png".to_string()];
+        assert!(matches!(destination::validate_names(&names), Err(ExportError::UnsafeOutput(_))));
+        let bad = ["CON.png".to_string()];
+        assert!(matches!(destination::validate_names(&bad), Err(ExportError::UnsafeOutput(_))));
+        let ok = ["1001/M_Body_BaseColor.png".to_string()];
+        assert!(destination::validate_names(&ok).is_ok());
+    }
+
+    #[test]
+    fn publication_does_not_replace_a_file_created_after_preflight() {
+        let dir = tmp("safety-race");
+        let name = "M_Body_BaseColor.png";
+        let names = [name.to_string()];
+        destination::preflight_directory(&dir, &names).unwrap();
+        let staged = destination::stage_output(&dir, b"new encoded map").unwrap();
+        let temporary_path = staged.path().to_path_buf();
+        let destination = dir.join(name);
+        std::fs::write(&destination, b"concurrent artwork").unwrap();
+
+        assert!(destination::publish_output(staged, &destination).is_err());
+
+        assert_eq!(std::fs::read(&destination).unwrap(), b"concurrent artwork");
+        assert!(!temporary_path.exists(), "failed publication cleans up its temporary file");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn staging_is_unique_and_publication_preserves_complete_bytes() {
+        let dir = tmp("safety-stage");
+        let first = destination::stage_output(&dir, b"first complete map").unwrap();
+        let second = destination::stage_output(&dir, b"second complete map").unwrap();
+        assert_ne!(first.path(), second.path());
+        assert_eq!(first.path().parent(), Some(dir.as_path()));
+        let first_path = first.path().to_path_buf();
+        let second_path = second.path().to_path_buf();
+        let destination = dir.join("M_Body_BaseColor.png");
+
+        destination::publish_output(first, &destination).unwrap();
+        drop(second);
+
+        assert_eq!(std::fs::read(&destination).unwrap(), b"first complete map");
+        assert!(!first_path.exists());
+        assert!(!second_path.exists());
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
 // QA 2026-11: texture sets whose names end up as the same file name overwrote each other and the
 // export still reported both files.
 #[test]
@@ -190,12 +325,14 @@ fn packed_maps_and_normal_formats() {
     assert!((dx[1] - (1.0 - 0.8)).abs() < 2.0 / 255.0, "DirectX flips green: {dx:?}");
 
     let unity = ExportSettings { template: ExportTemplate::unity_hdrp(), ..ExportSettings::default() };
-    export(&mesh, "M", &sets, &unity, &dir).unwrap();
-    let mask = px(&dir.join("M_P_MaskMap.png"), 5, 5);
+    let unity_dir = dir.join("unity");
+    export(&mesh, "M", &sets, &unity, &unity_dir).unwrap();
+    let mask = px(&unity_dir.join("M_P_MaskMap.png"), 5, 5);
     assert!((mask[0] - 1.0).abs() < 1e-3 && mask[2] == 0.0 && (mask[3] - 0.75).abs() < 1.0 / 255.0, "smoothness = 1 - roughness: {mask:?}");
     let gl = ExportSettings { template: ExportTemplate::gltf(), ..ExportSettings::default() };
-    export(&mesh, "M", &sets, &gl, &dir).unwrap();
-    let n = px(&dir.join("M_P_Normal.png"), 5, 5);
+    let gltf_dir = dir.join("gltf");
+    export(&mesh, "M", &sets, &gl, &gltf_dir).unwrap();
+    let n = px(&gltf_dir.join("M_P_Normal.png"), 5, 5);
     assert!((n[1] - 0.8).abs() < 2.0 / 255.0, "OpenGL keeps green: {n:?}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
@@ -217,8 +354,9 @@ fn height_slopes_tilt_the_exported_normal() {
     let n = px(&dir.join("M_P_Normal.png"), 64, 64);
     assert!(n[0] < 0.45, "slope up in +u tilts the normal toward -u: {n:?}");
     let off = ExportSettings { height_to_normal: 0.0, ..ExportSettings::default() };
-    export(&mesh, "M", &sets, &off, &dir).unwrap();
-    let n = px(&dir.join("M_P_Normal.png"), 64, 64);
+    let off_dir = dir.join("height-disabled");
+    export(&mesh, "M", &sets, &off, &off_dir).unwrap();
+    let n = px(&off_dir.join("M_P_Normal.png"), 64, 64);
     assert!((n[0] - 0.5).abs() < 2.0 / 255.0, "height-to-normal disabled: {n:?}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
@@ -243,8 +381,9 @@ fn padding_fills_the_gutter_from_islands() {
     let only_rough = ExportTemplate { name: "R".into(), maps: vec![ExportTemplate::pbr_metal_rough().maps[1].clone()], ..Default::default() };
     for (padding, expect) in [(Padding::None, 0.0), (Padding::Infinite, 1.0)] {
         let s = ExportSettings { template: only_rough.clone(), padding, ..ExportSettings::default() };
-        export(&mesh, "M", &sets, &s, &dir).unwrap();
-        let v = px(&dir.join("M_C_Roughness.png"), gx, gy)[0];
+        let variant_dir = dir.join(format!("{padding:?}"));
+        export(&mesh, "M", &sets, &s, &variant_dir).unwrap();
+        let v = px(&variant_dir.join("M_C_Roughness.png"), gx, gy)[0];
         assert_eq!(v, expect, "{padding:?} gutter texel ({gx},{gy})");
     }
     std::fs::remove_dir_all(&dir).unwrap();
