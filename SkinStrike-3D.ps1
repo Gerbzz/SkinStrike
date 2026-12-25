@@ -13,7 +13,7 @@ $manifestFile = Join-Path $root 'foundation/candidate.json'
 $contract = Get-Content -LiteralPath $manifestFile -Raw | ConvertFrom-Json
 if ($contract.schema_version -ne 1 -or $contract.source_path -ne 'foundation/subcraft' -or
     $contract.manifest_path -ne 'foundation/subcraft/Cargo.toml' -or
-    $contract.upstream_commit -ne '71e49fde7e4e1dba188a6589c9e5a139d1e3d9d5' -or
+    $contract.upstream_commit -ne '2f235b5029882f3802634aa6f246f6ba7ac1326e' -or
     $contract.target -ne 'x86_64-pc-windows-msvc' -or
     $contract.package -ne 'subcraft' -or $contract.binary -ne 'subcraft' -or
     (@($contract.features) -join ',') -ne 'skinstrike-candidate') {

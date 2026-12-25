@@ -68,5 +68,19 @@
     "candidate_commit": "c7d7a1a633e32a5fa90d8cd2ec8deaa405ca5b1c",
     "scope": "Candidate-only full approved canvas Lanczos minification to physical header pixels, cached by DPI; unchanged 18-point layout and artwork bytes.",
     "verification": "Four source contracts pass; exact-head native dimension/identity regression and fresh capture required."
+  },
+  "subcraft_0_8_4_upgrade": {
+    "date": "2026-12-25",
+    "previous_upstream_version": "0.1.7",
+    "previous_upstream_commit": "71e49fde7e4e1dba188a6589c9e5a139d1e3d9d5",
+    "previous_candidate_commit": "c7d7a1a633e32a5fa90d8cd2ec8deaa405ca5b1c",
+    "upstream_version": "0.8.4",
+    "upstream_commit": "2f235b5029882f3802634aa6f246f6ba7ac1326e",
+    "commits_ahead": 2006,
+    "hygiene_commit": "d73b8bb",
+    "candidate_commit": "0125fa139a69334c160a5575258c7ece1d421d9d",
+    "branch": "upgrade/craft-20261225",
+    "scope": "Replayed SkinStrike candidate isolation, approved SkinStrike PNG/ICO/header branding, updater-off guards, and segment-aware export no-clobber publication onto Aalzard/subcraft 0.8.4. Removed upstream CI workflows, .claude, .signpath, and branding/. Kept LICENSE-MIT, LICENSE-APACHE, fonts, and CC0 starter-pack credits.",
+    "notes": "storytold/texturecraft (b7ce09a0, v0.7.4) is a separate ArtCraft app with no SubCraft ancestry; retained Aalzard/subcraft 0.8.4 (MSRV 1.95) as SkinStrike's direct 3D foundation."
   }
 }
