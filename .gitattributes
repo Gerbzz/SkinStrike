@@ -1,3 +1,4 @@
+﻿* -text
 *.sh text eol=lf
 *.desktop text eol=lf
 # Translation tables only ever gain rows at the end; when two branches both add rows, keep both.
