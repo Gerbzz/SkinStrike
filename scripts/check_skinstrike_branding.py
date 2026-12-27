@@ -1,4 +1,4 @@
-"""Approved candidate-only branding; requires Pillow. Does not change donor artwork."""
+"""Approved candidate-only v2 PWDS Strike branding; requires Pillow. Does not change donor artwork."""
 from pathlib import Path
 from hashlib import sha256
 from io import BytesIO
@@ -6,13 +6,18 @@ import struct
 import unittest
 from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
-APPROVED = 'e1523b9145d862eeb35dd566afe6d697984cf404f30cfd5c8f7d3b1ecefddff4'
+APPROVED = '0ec3f8ee04c3631f76008956a9e0586052c3743228fede7aefde32f3fbe8bec6'
+APPROVED_ICO = '87670bec1f132f5f94e4516a63683ae720aa79aa74428f0789689a01e522cab1'
 class Branding(unittest.TestCase):
     def test_approved_source(self):
         path = ROOT/'assets/branding/SkinStrike.png'
         self.assertTrue(path.exists(), 'approved source missing')
         self.assertEqual(sha256(path.read_bytes()).hexdigest(), APPROVED)
-        self.assertEqual(Image.open(BytesIO(path.read_bytes())).size, (512,512))
+        with Image.open(BytesIO(path.read_bytes())) as img:
+            rgba = img.convert('RGBA')
+            self.assertEqual(rgba.size, (512,512))
+            self.assertEqual(rgba.getpixel((0,0))[3], 0)
+            self.assertEqual(rgba.getpixel((511,511))[3], 0)
     def test_candidate_runtime_and_donor_fallback(self):
         code = (ROOT/'crates/ui/src/theme.rs').read_text(encoding="utf-8")
         self.assertIn('#[cfg(feature = "skinstrike-candidate")]\n    let png = include_bytes!("../../../assets/branding/SkinStrike.png")', code)
@@ -26,7 +31,7 @@ class Branding(unittest.TestCase):
         self.assertIn('pub const APP_NAME: &str = "SkinStrike";',theme)
         self.assertIn('pub const APP_NAME: &str = "SubCraft";',theme)
         self.assertIn('theme::brand_mark(ui, r);',app)
-        self.assertIn('RichText::new(theme::APP_NAME)',app)
+        self.assertIn('RichText::new(tr(theme::APP_NAME))',app)
         self.assertIn('format!("{} - {name}{star}", crate::theme::APP_NAME)',dialogs)
         self.assertIn('ColorImage::from_rgba_unmultiplied',theme)
         self.assertIn('image::imageops::FilterType::Lanczos3',theme)
@@ -40,11 +45,13 @@ class Branding(unittest.TestCase):
         path=ROOT/'assets/branding/SkinStrike.ico'
         self.assertTrue(path.exists(), 'candidate ICO missing')
         data=path.read_bytes(); sizes=(16,24,32,48,64,128,256)
+        self.assertEqual(sha256(data).hexdigest(), APPROVED_ICO)
         self.assertEqual(struct.unpack_from('<HHH',data),(0,1,len(sizes)))
-        source=Image.open(ROOT/'assets/branding/SkinStrike.png').convert('RGBA')
         for i,size in enumerate(sizes):
-            w,h,_,_,_,_,length,offset=struct.unpack_from('<BBBBHHII',data,6+16*i)
-            self.assertEqual((w or 256,h or 256),(size,size))
+            w,h,_,_,planes,bpp,length,offset=struct.unpack_from('<BBBBHHII',data,6+16*i)
+            self.assertEqual((w or 256,h or 256,planes,bpp),(size,size,1,32))
             actual=Image.open(BytesIO(data[offset:offset+length])).convert('RGBA')
-            self.assertEqual(actual.tobytes(),source.resize((size,size),Image.Resampling.LANCZOS).tobytes())
+            self.assertEqual(actual.size,(size,size))
+            self.assertEqual(actual.getpixel((0,0))[3],0)
+            self.assertEqual(actual.getpixel((size-1,size-1))[3],0)
 if __name__=='__main__': unittest.main()
