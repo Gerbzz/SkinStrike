@@ -1,4 +1,4 @@
-﻿{
+{
   "schema_version": 1,
   "upstream": {
     "repository": "https://github.com/Aalzard/subcraft.git",
@@ -82,5 +82,13 @@
     "branch": "upgrade/craft-20261225",
     "scope": "Replayed SkinStrike candidate isolation, approved SkinStrike PNG/ICO/header branding, updater-off guards, and segment-aware export no-clobber publication onto Aalzard/subcraft 0.8.4. Removed upstream CI workflows, .claude, .signpath, and branding/. Kept LICENSE-MIT, LICENSE-APACHE, fonts, and CC0 starter-pack credits.",
     "notes": "storytold/texturecraft (b7ce09a0, v0.7.4) is a separate ArtCraft app with no SubCraft ancestry; retained Aalzard/subcraft 0.8.4 (MSRV 1.95) as SkinStrike's direct 3D foundation."
+  },
+  "branding_v2_update": {
+    "date": "2026-12-26",
+    "previous_candidate_commit": "f319afbe3172ac82ce283d4431c2c1dce10466ec",
+    "candidate_commit": "9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c",
+    "approved_png_sha256": "0ec3f8ee04c3631f76008956a9e0586052c3743228fede7aefde32f3fbe8bec6",
+    "approved_ico_sha256": "87670bec1f132f5f94e4516a63683ae720aa79aa74428f0789689a01e522cab1",
+    "scope": "Upgraded SkinStrike app icon to approved v2 instant-recognition PWDS Strike 512x512 RGBA PNG and 7-size Windows ICO."
   }
 }

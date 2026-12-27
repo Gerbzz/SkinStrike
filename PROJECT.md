@@ -7,7 +7,7 @@
 SkinStrike currently houses two clearly separated Rust codebases:
 
 1. **Primary 3D Foundation Candidate (`foundation/subcraft/`)**
-   - Git submodule derived from **Aalzard/SubCraft 0.8.4** (`2f235b5029882f3802634aa6f246f6ba7ac1326e`), pinned locally at candidate commit `f319afbe3172ac82ce283d4431c2c1dce10466ec`.
+   - Git submodule derived from **Aalzard/SubCraft 0.8.4** (`2f235b5029882f3802634aa6f246f6ba7ac1326e`), pinned locally at candidate commit `9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c`.
    - 20-crate Rust workspace (edition 2024, MSRV 1.95, `MIT OR Apache-2.0`) using `egui`/`eframe` + `wgpu` for GPU PBR viewport preview, 3D painting, baking, procedural fills, and texture export.
    - Packaged binary: `SkinStrike.exe` (built from package/bin `subcraft` with `--features skinstrike-candidate,windows-gui --profile dist`), launched via `Launch-SkinStrike.ps1` in portable builds or `./SkinStrike-3D.ps1` during source evaluation.
 2. **Preserved Legacy 2D Editor (`Cargo.toml`, `src/`)**
@@ -20,13 +20,13 @@ SkinStrike currently houses two clearly separated Rust codebases:
 | --- | --- |
 | Upstream foundation | `https://github.com/Aalzard/subcraft.git` |
 | Upstream version / commit | `0.8.4` (`2f235b5029882f3802634aa6f246f6ba7ac1326e`) |
-| Pinned candidate commit | `f319afbe3172ac82ce283d4431c2c1dce10466ec` |
+| Pinned candidate commit | `9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c` |
 | Previous 0.1.7 baseline | `71e49fde7e4e1dba188a6589c9e5a139d1e3d9d5` (preserved in `foundation/PROVENANCE.json`) |
 | Note on `storytold/*` refs | `foundation/subcraft/Cargo.toml` and `crates/materialcraft/Cargo.toml` pin upstream Rust library crates (`photocraft-psd`, `materialcraft-*`) by commit hash; these are compile-time dependencies, not updater endpoints. |
 
 ## Strike Branding & Customizations
 
-- **Approved Artwork**: `assets/branding/SkinStrike.png` (512×512, SHA-256 `e1523b9145d862eeb35dd566afe6d697984cf404f30cfd5c8f7d3b1ecefddff4`), `docs/branding/SkinStrike.webp`, and generated multi-size `foundation/subcraft/assets/branding/SkinStrike.ico`.
+- **Approved Artwork**: `assets/branding/SkinStrike.png` (512×512, SHA-256 `0ec3f8ee04c3631f76008956a9e0586052c3743228fede7aefde32f3fbe8bec6`), `assets/branding/SkinStrike.ico` / `foundation/subcraft/assets/branding/SkinStrike.ico` (7-size Windows ICO, SHA-256 `87670bec1f132f5f94e4516a63683ae720aa79aa74428f0789689a01e522cab1`), and lossless `docs/branding/SkinStrike.webp`.
 - **Candidate Feature Isolation (`--features skinstrike-candidate`)**:
   - Sets app name, header mark, window icon, Windows EXE icon/metadata (`build.rs`), and version text to **SkinStrike**.
   - Disables the upstream updater (`state.updater` is `None`; `--apply-update`, `--resume-update`, `--check-updates`, and `--auto-update-fixture` are rejected).
