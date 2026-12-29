@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  Native Rust (egui + wgpu) &nbsp; · &nbsp; Windows x64 &nbsp; · &nbsp; <a href="foundation/subcraft/LICENSE-MIT">MIT / Apache-2.0 (3D foundation)</a> &nbsp; · &nbsp; <a href="https://github.com/Gerbzz/SkinStrike/actions/workflows/release-windows.yml">Windows CI</a> &nbsp; · &nbsp; <a href="PROJECT.md">Architecture</a>
+  Native Rust (egui + wgpu) &nbsp; · &nbsp; Windows x64 &nbsp; · &nbsp; <a href="https://github.com/Gerbzz/SkinStrike/blob/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/LICENSE-MIT">MIT / Apache-2.0 (3D foundation)</a> &nbsp; · &nbsp; <a href="https://github.com/Gerbzz/SkinStrike/actions/workflows/release-windows.yml">Windows CI</a> &nbsp; · &nbsp; <a href="PROJECT.md">Architecture</a>
 </p>
 
 <p align="center">
@@ -80,14 +80,14 @@
 
 | Path / Package | Role |
 | --- | --- |
-| [`foundation/subcraft/apps/subcraft`](foundation/subcraft/apps/subcraft) | Packaged 3D desktop binary (`SkinStrike.exe` under `--features skinstrike-candidate,windows-gui`). |
-| [`foundation/subcraft/crates/ui`](foundation/subcraft/crates/ui) & [`app`](foundation/subcraft/crates/app) | `egui` + `egui_dock` workspace, session state, undoable commands, and SkinStrike candidate isolation/branding. |
-| [`foundation/subcraft/crates/render`](foundation/subcraft/crates/render) | `wgpu` GPU PBR viewport, HDRI studio lighting, post-processing, and path-traced rendering mode. |
-| [`foundation/subcraft/crates/paint`](foundation/subcraft/crates/paint) & [`compositor`](foundation/subcraft/crates/compositor) | Seam-aware 3D/2D UV projection brush engine and per-tile f16 copy-on-write layer compositor (`rayon`). |
-| [`foundation/subcraft/crates/bake`](foundation/subcraft/crates/bake) & [`mesh`](foundation/subcraft/crates/mesh) | BVH mesh-map baker (Normal, AO, Curvature, Thickness, Bent Normal) and OBJ/glTF/FBX/USD/Alembic/PLY/STL loader. |
-| [`foundation/subcraft/crates/materials`](foundation/subcraft/crates/materials), [`assets`](foundation/subcraft/crates/assets), [`sbsar`](foundation/subcraft/crates/sbsar), [`materialcraft`](foundation/subcraft/crates/materialcraft) | Procedural materials, smart masks, `.sbsar` Substance archives, and `.mcmat`/`.mcraft`/`.sbs` graph layers. |
-| [`foundation/subcraft/crates/export`](foundation/subcraft/crates/export) & [`project`](foundation/subcraft/crates/project) | Safe staged no-clobber texture export, `.subcraft` / `.spp` project handling, and engine export templates. |
-| [`foundation/subcraft/apps/subcraft-mcp`](foundation/subcraft/apps/subcraft-mcp) | Headless MCP server and Rhai scripting automation over the texturing engine. |
+| [`foundation/subcraft/apps/subcraft`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/apps/subcraft) | Packaged 3D desktop binary (`SkinStrike.exe` under `--features skinstrike-candidate,windows-gui`). |
+| [`foundation/subcraft/crates/ui`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/ui) & [`app`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/app) | `egui` + `egui_dock` workspace, session state, undoable commands, and SkinStrike candidate isolation/branding. |
+| [`foundation/subcraft/crates/render`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/render) | `wgpu` GPU PBR viewport, HDRI studio lighting, post-processing, and path-traced rendering mode. |
+| [`foundation/subcraft/crates/paint`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/paint) & [`compositor`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/compositor) | Seam-aware 3D/2D UV projection brush engine and per-tile f16 copy-on-write layer compositor (`rayon`). |
+| [`foundation/subcraft/crates/bake`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/bake) & [`mesh`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/mesh) | BVH mesh-map baker (Normal, AO, Curvature, Thickness, Bent Normal) and OBJ/glTF/FBX/USD/Alembic/PLY/STL loader. |
+| [`foundation/subcraft/crates/materials`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/materials), [`assets`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/assets), [`sbsar`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/sbsar), [`materialcraft`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/materialcraft) | Procedural materials, smart masks, `.sbsar` Substance archives, and `.mcmat`/`.mcraft`/`.sbs` graph layers. |
+| [`foundation/subcraft/crates/export`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/export) & [`project`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/crates/project) | Safe staged no-clobber texture export, `.subcraft` / `.spp` project handling, and engine export templates. |
+| [`foundation/subcraft/apps/subcraft-mcp`](https://github.com/Gerbzz/SkinStrike/tree/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/apps/subcraft-mcp) | Headless MCP server and Rhai scripting automation over the texturing engine. |
 | [`Cargo.toml`](Cargo.toml) & [`src/`](src/) | Preserved legacy Rust 2D editor (`skinstrike-ui`, `skinstrike` CLI) for portable v2 JSON 2D finish projects. |
 
 </details>
@@ -151,7 +151,7 @@ The preserved legacy 2D editor composes a finish from a base PNG, color washes, 
 ## Releases, licensing & credits
 
 - **Windows CI & verification:** Official portable bundles (`SkinStrike-windows-x64.zip`, `SkinStrike-windows-x64.zip.sha256`, and `build-manifest.json`) are built on `windows-latest` via [`.github/workflows/release-windows.yml`](.github/workflows/release-windows.yml) with Azure Artifact Signing support and Authenticode verification when signing credentials are configured.
-- **3D foundation license & upstream attribution (`foundation/subcraft/`):** Derived from [Aalzard/SubCraft](https://github.com/Aalzard/subcraft) `0.8.4` (`2f235b50`), dual-licensed under [MIT License](foundation/subcraft/LICENSE-MIT) or [Apache License 2.0](foundation/subcraft/LICENSE-APACHE). Bundled third-party notices remain intact: [Inter](https://rsms.me/inter/) font (SIL OFL 1.1), [Phosphor Icons](https://phosphoricons.com) (MIT), and CC0 starter-pack, HDRI environment, and grunge credits (`foundation/subcraft/assets/*/CREDITS-CC0.txt`).
+- **3D foundation license & upstream attribution (`foundation/subcraft/`):** Derived from [Aalzard/SubCraft](https://github.com/Aalzard/subcraft) `0.8.4` (`2f235b50`), dual-licensed under [MIT License](https://github.com/Gerbzz/SkinStrike/blob/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/LICENSE-MIT) or [Apache License 2.0](https://github.com/Gerbzz/SkinStrike/blob/9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c/LICENSE-APACHE). Bundled third-party notices remain intact: [Inter](https://rsms.me/inter/) font (SIL OFL 1.1), [Phosphor Icons](https://phosphoricons.com) (MIT), and CC0 starter-pack, HDRI environment, and grunge credits (`foundation/subcraft/assets/*/CREDITS-CC0.txt`).
 - **Root repository source (`Cargo.toml`, `src/`):** This root repository grants no public license for its legacy 2D project source. Third-party crates retain their own licenses.
 - **PWDS brand artwork:** Built by [ProWebDevSolutions](https://prowebdevsolutions.com) (`@Gerbzz`). The company mark uses the official [PWDS logo](https://github.com/Gerbzz/PWDS-Website/blob/main/public/prowebdevsolutions-logo.png) and [orange dark-mode mark](https://prowebdevsolutions.com/images/prowebdevsolutions-logo-orange.svg); the SkinStrike app icon above is approved v2 PWDS Strike artwork.
 
