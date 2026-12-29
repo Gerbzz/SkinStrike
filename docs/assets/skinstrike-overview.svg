@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="154" viewBox="0 0 960 154" role="img" aria-labelledby="title desc">
+  <title id="title">Three core workflows in SkinStrike</title>
+  <desc id="desc">Paint on 3D meshes, bake maps and smart masks, and export PBR textures safely without overwriting source files.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".35">
+      <stop stop-color="#17121f"/>
+      <stop offset=".55" stop-color="#10131e"/>
+      <stop offset="1" stop-color="#14111e"/>
+    </linearGradient>
+    <radialGradient id="magenta">
+      <stop stop-color="#d946ef" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#d946ef" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="slate">
+      <stop stop-color="#55beff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#55beff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="edge"><rect x="1" y="1" width="958" height="152" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#edge)">
+    <path fill="url(#base)" d="M0 0h960v154H0z"/>
+    <ellipse fill="url(#magenta)" cx="160" cy="44" rx="185" ry="112"/>
+    <ellipse fill="url(#slate)" cx="480" cy="40" rx="182" ry="118"/>
+    <ellipse fill="url(#magenta)" cx="800" cy="44" rx="175" ry="110"/>
+    <path fill="none" stroke="#fff" stroke-opacity=".17" d="M320 39v76m320-76v76"/>
+    <g fill="none" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Pillar 1: Paint in 3D (isometric cube + brush accent) -->
+      <g stroke="#f0abfc">
+        <path d="M160 25 186 39v27l-26 14-26-14V39z"/>
+        <path d="M134 39l26 14 26-14M160 53v27"/>
+        <circle cx="176" cy="30" r="4" fill="#e879f9" stroke="none"/>
+      </g>
+      <!-- Pillar 2: Bake & Mask (stacked material layers) -->
+      <g stroke="#8ed7ff">
+        <path d="M480 26 510 40 480 54 450 40z"/>
+        <path d="M450 53l30 14 30-14"/>
+        <path d="M450 66l30 14 30-14"/>
+      </g>
+      <!-- Pillar 3: Export PBR (safe output tray + upward arrow) -->
+      <g stroke="#f0abfc">
+        <path d="M774 63v10a6 6 0 0 0 6 6h40a6 6 0 0 0 6-6V63"/>
+        <path d="M800 62V28m-13 13 13-13 13 13"/>
+      </g>
+    </g>
+    <g text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="600" fill="#fffaf3">
+      <text x="160" y="122">Paint in 3D</text>
+      <text x="480" y="122">Bake &amp; Mask</text>
+      <text x="800" y="122">Export PBR</text>
+    </g>
+  </g>
+  <rect x="1" y="1" width="958" height="152" rx="22" stroke="#47445d" stroke-width="2" fill="none"/>
+</svg>

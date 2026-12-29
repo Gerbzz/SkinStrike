@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkinStrike — Explore a finish in layers</title>
+  <meta name="description" content="Rust-native 3D PBR texture painting, mesh-map baking, smart masks, and safe no-clobber export for Windows — paired with a preserved 2D finish editor.">
+  <link rel="canonical" href="https://gerbzz.github.io/SkinStrike/">
+  <meta property="og:title" content="SkinStrike — Explore a finish in layers">
+  <meta property="og:description" content="3D PBR texture authoring in Rust on Windows with real-time wgpu viewport, procedural materials, smart masks, and a preserved 2D finish editor.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gerbzz.github.io/SkinStrike/">
+  <meta property="og:image" content="https://gerbzz.github.io/SkinStrike/assets/skinstrike-3d-workspace.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#080b12">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/app-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="nv-body">
+  <a class="nv-skip" href="#nv-main">Skip to content</a>
+
+  <canvas id="strike-canvas" class="nv-canvas" aria-hidden="true"></canvas>
+
+  <div class="nv-canvas-tip" id="nv-canvas-tip" role="status" aria-live="polite" aria-hidden="true">
+    <div class="nv-canvas-tip-head">
+      <span class="nv-canvas-tip-dot" id="nv-canvas-tip-dot" aria-hidden="true"></span>
+      <span class="nv-canvas-tip-title" id="nv-canvas-tip-title"></span>
+    </div>
+    <span class="nv-canvas-tip-sub" id="nv-canvas-tip-sub"></span>
+  </div>
+
+  <header class="nv-chrome">
+    <a href="#ch-hero" class="nv-brand" id="nv-brand" aria-label="SkinStrike home">
+      <img src="assets/app-logo.png" alt="" width="38" height="38">
+      <span class="nv-brand-text">SkinStrike</span>
+    </a>
+    <nav class="nv-links" aria-label="Main">
+      <a href="#ch-timeline" id="nv-scroll-down">Gallery</a>
+      <a href="#ch-demos">Workspace</a>
+      <a href="#ch-ecosystem">Inside SkinStrike</a>
+      <a href="#ch-download">Download</a>
+    </nav>
+    <a class="nv-repository" href="https://github.com/Gerbzz/SkinStrike">
+      GitHub
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+    </a>
+    <button
+      type="button"
+      class="nv-menu-pill"
+      id="nv-about-btn"
+      aria-label="Open site menu"
+      aria-expanded="false"
+      aria-controls="nv-about-card" aria-haspopup="dialog"
+    >
+      <span class="nv-menu-bars" aria-hidden="true">
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+  </header>
+
+  <div class="nv-overlay-backdrop" id="nv-about-backdrop" aria-hidden="true"></div>
+  <div class="nv-about-card" id="nv-about-card" role="dialog" aria-modal="true" aria-label="About SkinStrike" inert>
+    <div class="nv-about-head">
+      <span class="nv-about-kicker">About SkinStrike</span>
+      <button type="button" class="nv-icon-close" id="nv-about-close" aria-label="Close about panel">&times;</button>
+    </div>
+    <h2 class="nv-about-title">Explore a finish in layers</h2>
+    <p class="nv-about-copy">
+      A Rust-native 3D texture-authoring workstation built on the SubCraft 0.8.4 foundation (egui + wgpu), featuring isolated Windows state and safe no-clobber exports, alongside the preserved Rust 2D finish editor.
+    </p>
+    <nav class="nv-about-nav" aria-label="On this page">
+      <ul>
+        <li><a href="#ch-timeline">Gallery</a></li>
+        <li><a href="#ch-demos">Workspace</a></li>
+        <li><a href="#ch-ecosystem">Inside SkinStrike</a></li>
+        <li><a href="#ch-download">Download</a></li>
+      </ul>
+    </nav>
+    <div class="nv-about-actions">
+      <a class="nv-glass-btn nv-glass-btn-orange" id="drawer-download-btn" href="https://github.com/Gerbzz/SkinStrike/releases/latest" target="_blank" rel="noopener">Download for Windows</a>
+      <button type="button" class="nv-glass-btn" id="nv-open-chapters-from-about">Chapters</button>
+      <button type="button" class="nv-glass-btn" id="nv-open-index-btn">Project index</button>
+    </div>
+    <nav class="nv-about-nav" aria-label="Project links">
+      <span class="nv-about-nav-label">Repository &amp; Provenance</span>
+      <ul>
+        <li><a href="https://github.com/Gerbzz/SkinStrike" target="_blank" rel="noopener">Source on GitHub</a></li>
+        <li><a href="https://github.com/Gerbzz/SkinStrike/releases/latest" target="_blank" rel="noopener">Latest Release</a></li>
+        <li><a href="https://github.com/Gerbzz/SkinStrike/blob/main/PROJECT.md" target="_blank" rel="noopener">Architecture &amp; Provenance</a></li>
+        <li><a href="https://github.com/Gerbzz/SkinStrike/blob/main/foundation/subcraft/LICENSE-MIT" target="_blank" rel="noopener">3D Foundation License</a></li>
+      </ul>
+    </nav>
+    <div class="nv-about-foot">
+      <img src="assets/pwds-logo-orange.svg" alt="ProWebDevSolutions" class="nv-foot-logo" width="60" height="26" loading="eager">
+      <span class="nv-about-legal">Part of the PWDS Strike suite by ProWebDevSolutions (@Gerbzz). 3D foundation derived from Aalzard/SubCraft 0.8.4 (MIT / Apache-2.0).</span>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="nv-progress-pill"
+    id="nv-chapters-btn"
+    aria-label="Open chapters"
+    aria-expanded="false"
+    aria-controls="nv-chapters-drawer" aria-haspopup="dialog"
+  >
+    <span class="nv-pill-track" aria-hidden="true">
+      <span class="nv-pill-fill" id="nv-pill-fill"></span>
+    </span>
+    <span class="nv-pill-ticks" aria-hidden="true">
+      <span class="nv-pill-dot is-active" data-pill-ch="1"></span>
+      <span class="nv-pill-dot" data-pill-ch="2"></span>
+      <span class="nv-pill-dot" data-pill-ch="3"></span>
+    </span>
+  </button>
+
+  <div class="nv-overlay-backdrop" id="nv-chapters-backdrop" aria-hidden="true"></div>
+  <div class="nv-chapters-drawer" id="nv-chapters-drawer" role="dialog" aria-modal="true" aria-label="Page chapters" inert>
+    <div class="nv-drawer-head">
+      <span class="nv-drawer-heading">Chapters</span>
+      <button type="button" class="nv-icon-close" id="nv-chapters-close" aria-label="Close chapters drawer">&times;</button>
+    </div>
+
+    <ol class="nv-chapter-list">
+      <li class="nv-chapter-item is-active" data-drawer-ch="1">
+        <button type="button" class="nv-chapter-jump" data-jump="#ch-timeline">
+          <span class="nv-chapter-num">1</span>
+          <span class="nv-chapter-name">Gallery &amp; surface captures</span>
+        </button>
+        <div class="nv-chapter-bar" aria-hidden="true">
+          <div class="nv-chapter-bar-fill" id="nv-ch-bar-1"></div>
+        </div>
+      </li>
+
+      <li class="nv-chapter-item" data-drawer-ch="2">
+        <button type="button" class="nv-chapter-jump" data-jump="#ch-demos">
+          <span class="nv-chapter-num">2</span>
+          <span class="nv-chapter-name">3D foundation &amp; 2D workspace</span>
+        </button>
+        <div class="nv-chapter-bar" aria-hidden="true">
+          <div class="nv-chapter-bar-fill" id="nv-ch-bar-2"></div>
+        </div>
+      </li>
+
+      <li class="nv-chapter-item" data-drawer-ch="3">
+        <button type="button" class="nv-chapter-jump" data-jump="#ch-ecosystem">
+          <span class="nv-chapter-num">3</span>
+          <span class="nv-chapter-name">Inside SkinStrike &amp; downloads</span>
+        </button>
+        <div class="nv-chapter-bar" aria-hidden="true">
+          <div class="nv-chapter-bar-fill" id="nv-ch-bar-3"></div>
+        </div>
+      </li>
+    </ol>
+
+    <div class="nv-drawer-foot">
+      <img src="assets/pwds-logo-orange.svg" alt="ProWebDevSolutions" class="nv-foot-logo" width="60" height="26" loading="eager">
+      <span class="nv-drawer-legal">SkinStrike &middot; Windows x64 &middot; MIT / Apache-2.0 (3D foundation)</span>
+    </div>
+  </div>
+
+  <main id="nv-main" class="nv-main">
+    <section class="nv-section nv-hero" id="ch-hero" data-tint="obsidian" data-chapter-id="0">
+      <div class="nv-hero-art" aria-hidden="true">
+        <div class="nv-orbit">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <img src="assets/app-logo.png" width="174" height="174" alt="">
+      </div>
+      <div class="nv-hero-inner">
+        <h1 class="nv-hero-title">Explore a finish in layers.</h1>
+        <p class="nv-hero-sub">Paint PBR materials directly on 3D meshes, bake mesh maps, layer smart masks, and export textures without clobbering source files — backed by a preserved 2D finish editor.</p>
+        <div class="nv-hero-actions">
+          <a class="nv-cta-primary" id="hero-download-btn" href="https://github.com/Gerbzz/SkinStrike/releases/latest">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M1 1h7v7H1zM10 1h7v7h-7zM1 10h7v7H1zM10 10h7v7h-7z"/></svg>
+            Download for Windows
+          </a>
+          <a class="nv-scroll-pill" href="#ch-timeline">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10m0 0-4-4m4 4 4-4"/></svg>
+            Explore gallery <span>6 views</span>
+          </a>
+        </div>
+        <p class="nv-hero-meta">Pure Rust &nbsp;·&nbsp; Windows x64 &nbsp;·&nbsp; SubCraft 0.8.4 3D foundation<span id="nv-version"></span></p>
+      </div>
+    </section>
+
+    <section class="nv-section nv-timeline-wrap" id="ch-timeline" data-tint="slate" data-chapter-id="1" aria-label="SkinStrike gallery">
+      <div class="nv-timeline-sticky">
+        <div class="nv-focal-stage" id="nv-focal-stage">
+          <figure class="nv-focal-figure">
+            <button type="button" class="nv-plate-trigger nv-vitrine-trigger" id="nv-focal-btn" data-open-id="workspace-3d" aria-label="Open capture in detail" aria-haspopup="dialog">
+              <span class="nv-vitrine-case" id="nv-focal-vitrine">
+                <span class="nv-vitrine-glow" aria-hidden="true"></span>
+                <img id="nv-focal-img" src="assets/skinstrike-3d-workspace.png" alt="SkinStrike 3D foundation workspace showing the procedural SampleCrate with wood, moss, and painted strokes" width="1600" height="940">
+              </span>
+            </button>
+            <figcaption class="nv-caption">
+              <div class="nv-caption-primary">
+                <button type="button" class="nv-caption-link" id="nv-focal-title-link" data-open-id="workspace-3d">Native 3D painting workspace</button>
+                <button type="button" class="nv-motion-toggle" id="nv-motion-toggle" hidden>Play recording</button>
+              </div>
+              <p class="nv-narrative-text" id="nv-focal-narrative">Built-in procedural crate demo in the SkinStrike 3D foundation, showing Parts, History, Layers, Properties, and the Smart Materials shelf.</p>
+            </figcaption>
+          </figure>
+          <nav class="nv-scrubber" id="nv-scrubber" aria-label="Capture gallery">
+            <div class="nv-scrubber-inner">
+              <div class="nv-scrubber-top">
+                <button type="button" class="nv-scrub-arrow" id="nv-scrub-prev" aria-label="Previous capture">&larr;</button>
+                <div
+                  class="nv-scrubber-track"
+                  id="nv-scrubber-track"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="Select a capture"
+                  aria-valuemin="1"
+                  aria-valuemax="6"
+                  aria-valuenow="1"
+                  aria-valuetext="01 3D View"
+                >
+                  <div class="nv-scrubber-fill" id="nv-scrubber-fill"></div>
+                  <span class="nv-scrubber-thumb" id="nv-scrubber-thumb" aria-hidden="true"></span>
+                </div>
+                <button type="button" class="nv-scrub-arrow" id="nv-scrub-next" aria-label="Next capture">&rarr;</button>
+              </div>
+              <div class="nv-scrubber-stops" id="nv-scrubber-stops">
+                <button type="button" class="nv-scrub-stop is-active" data-stop-idx="0"><span>01</span><em>3D View</em></button>
+                <button type="button" class="nv-scrub-stop" data-stop-idx="1"><span>02</span><em>Path Tracer</em></button>
+                <button type="button" class="nv-scrub-stop" data-stop-idx="2"><span>03</span><em>Materials</em></button>
+                <button type="button" class="nv-scrub-stop" data-stop-idx="3"><span>04</span><em>Smart Masks</em></button>
+                <button type="button" class="nv-scrub-stop" data-stop-idx="4"><span>05</span><em>2D Editor</em></button>
+                <button type="button" class="nv-scrub-stop" data-stop-idx="5"><span>06</span><em>2D Library</em></button>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="nv-section nv-monument-section" id="ch-demos" data-tint="prussian" data-chapter-id="2">
+      <h2 class="nv-chapter-statement">3D PBR foundation and preserved 2D tools</h2>
+      <div class="nv-vitrine-pair">
+        <div class="nv-vitrine-item">
+          <button type="button" class="nv-plate-trigger nv-pair-vitrine" data-open-id="workspace-3d" aria-label="Inspect SkinStrike 3D foundation workspace">
+            <img src="assets/skinstrike-3d-workspace.png" alt="SkinStrike 3D foundation viewport with layered wood and moss materials, Parts tree, History, and Smart Materials shelf" width="1600" height="940" loading="lazy">
+          </button>
+          <div class="nv-caption">
+            <h3>SubCraft 0.8.4 3D workstation</h3>
+            <p>Author <strong>.subcraft</strong> projects on <strong>OBJ, glTF/GLB, FBX, USD, Alembic, PLY, and STL</strong> meshes with GPU PBR shading, path-traced previews, tiled compositing, and no-clobber export publication.</p>
+          </div>
+          <div class="nv-cursor-bar" id="nv-feature-bar" role="group" aria-label="Explore core 3D workflows">
+            <p class="nv-cursor-heading">Core 3D modules</p>
+            <button type="button" class="nv-cursor-chip is-active" data-feature-chip="subcraft-paint">3D Painting</button>
+            <button type="button" class="nv-cursor-chip" data-feature-chip="subcraft-bake">Mesh Baking</button>
+            <button type="button" class="nv-cursor-chip" data-feature-chip="subcraft-assets">Smart Masks</button>
+            <button type="button" class="nv-cursor-chip" data-feature-chip="subcraft-sbsar">Graph Layers</button>
+            <button type="button" class="nv-cursor-chip" data-feature-chip="subcraft-render">Path Tracer</button>
+            <button type="button" class="nv-cursor-chip" data-feature-chip="subcraft-export">Safe Export</button>
+            <p class="nv-cursor-note" id="nv-feature-note" aria-live="polite">Seam-aware projection painting across 3D and 2D UV views with UDIMs, symmetry, tablet tilt, and Bezier paths.</p>
+          </div>
+        </div>
+        <figure class="nv-vitrine-item">
+          <button type="button" class="nv-plate-trigger nv-pair-vitrine" data-open-id="legacy-2d-editor" aria-label="Inspect preserved 2D finish editor">
+            <img src="assets/skinstrike-paint-editor.png" alt="Preserved Rust 2D SkinStrike editor displaying a painted layer, alpha-channel controls, CS2 material intent, and UV reference panel" width="1440" height="900" loading="lazy">
+          </button>
+          <figcaption class="nv-caption">
+            <h3>Preserved 2D finish editor</h3>
+            <p>Retained non-destructively in the root crate for portable version-2 JSON finishes: combine base PNGs, color washes, artwork layers, round-brush strokes, explicit grayscale alpha channels, and a 2D UV alignment guide.</p>
+            <p><strong>Material intent</strong> notes record target CS2 finish styles as metadata; inspect final materials, wear, and weapon appearance in Valve&rsquo;s CS2 Workshop Tools.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="nv-section nv-sphere-section" id="ch-ecosystem" data-tint="indigo" data-chapter-id="3">
+      <div class="nv-sphere-stage" id="ch-sphere">
+        <div class="nv-sphere-editorial">
+          <h2 class="nv-sphere-statement">Inside SkinStrike</h2>
+          <p>Explore the Rust crates, PBR material workflows, candidate isolation guards, and preserved 2D tools that make up the workspace.</p>
+          <p class="nv-sphere-controls-note">Drag to rotate. Hover to hold a plate still, or select it to inspect specs.</p>
+          <a class="nv-scroll-pill" href="#ch-download">Browse all 18 entries</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="nv-section nv-archive-section" id="ch-download" data-tint="obsidian" data-chapter-id="3">
+      <div class="nv-archive-inner">
+        <div class="nv-archive-header">
+          <h2 class="nv-archive-title">Project index</h2>
+          <div class="nv-filter-bar" id="nv-filter-bar" role="group" aria-label="Filter entries"></div>
+        </div>
+        <ol class="nv-catalogue-list" id="nv-catalogue-list"></ol>
+      </div>
+
+      <div class="nv-closing-cta">
+        <h2 class="nv-closing-statement">Run SkinStrike on Windows</h2>
+        <p>Extract the portable ZIP and launch <strong>Launch-SkinStrike.ps1</strong> (or open <strong>SkinStrike.exe</strong> directly). Candidate state stays isolated under <strong>%LOCALAPPDATA%\SkinStrike</strong> with no background auto-updater.</p>
+        <div class="nv-release-actions">
+          <a class="nv-cta-primary nv-cta-lg" id="closing-download-btn" href="https://github.com/Gerbzz/SkinStrike/releases/latest" target="_blank" rel="noopener">
+            Download SkinStrike for Windows
+          </a>
+          <a class="nv-scroll-pill nv-cta-lg" href="https://github.com/Gerbzz/SkinStrike" target="_blank" rel="noopener">
+            Explore Repository
+          </a>
+        </div>
+
+        <p class="nv-release-meta" id="release-meta">
+          v0.8.4 &middot; Windows x64 ZIP from GitHub Releases &middot; MIT / Apache-2.0 (3D foundation)
+        </p>
+
+        <details class="nv-verify-disclosure">
+          <summary>Check your download (SHA-256)</summary>
+          <div class="nv-verify-body">
+            <p>Run this command in PowerShell from your download folder and compare the output against <code>SkinStrike-windows-x64.zip.sha256</code> or <code>build-manifest.json</code> attached to the same release.</p>
+            <div class="nv-code-row">
+              <code id="verify-cmd">Get-FileHash .\SkinStrike-windows-x64.zip -Algorithm SHA256</code>
+              <button type="button" class="nv-copy-btn" id="copy-verify-btn">Copy</button>
+            </div>
+            <p class="nv-verify-links">
+              <a href="https://github.com/Gerbzz/SkinStrike/blob/main/PROJECT.md" target="_blank" rel="noopener">Architecture &amp; release details</a>
+              <a href="https://github.com/Gerbzz/SkinStrike/releases" target="_blank" rel="noopener">View all releases &amp; checksums</a>
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <footer class="nv-footer">
+        <div class="nv-footer-inner">
+          <div class="nv-footer-brand">
+            <a href="#ch-hero" class="nv-footer-logo-link" aria-label="Back to top">
+              <img src="assets/pwds-logo-orange.svg" alt="ProWebDevSolutions" width="76" height="33" loading="eager">
+            </a>
+            <p class="nv-footer-sub">Built in Rust by ProWebDevSolutions (<a href="https://github.com/Gerbzz" target="_blank" rel="noopener">@Gerbzz</a>)</p>
+          </div>
+
+          <nav class="nv-footer-nav" aria-label="SkinStrike GitHub and release links">
+            <a href="https://github.com/Gerbzz/SkinStrike" target="_blank" rel="noopener">GitHub Repository</a>
+            <a href="https://github.com/Gerbzz/SkinStrike/releases" target="_blank" rel="noopener">Windows Releases</a>
+            <a href="https://github.com/Gerbzz/SkinStrike/actions" target="_blank" rel="noopener">Windows CI Builds</a>
+            <a href="https://github.com/Gerbzz/SkinStrike/blob/main/foundation/subcraft/LICENSE-MIT" target="_blank" rel="noopener">3D Foundation License</a>
+          </nav>
+
+          <p class="nv-footer-legal">
+            3D foundation derived from <a href="https://github.com/Aalzard/subcraft" target="_blank" rel="noopener">Aalzard/SubCraft 0.8.4</a> (MIT / Apache-2.0) with upstream notices, Inter/Phosphor font licenses, and CC0 asset credits preserved. Official Windows bundles are built on GitHub Actions with SHA-256 manifests and Azure Artifact Signing support.
+          </p>
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <dialog class="nv-modal" id="nv-plate-modal" closedby="any" aria-labelledby="nv-modal-title">
+    <div class="nv-modal-shell">
+      <button type="button" class="nv-icon-close" id="nv-modal-close" aria-label="Close details" autofocus>&times;</button>
+      <div class="nv-modal-media" id="nv-modal-media">
+        <div class="nv-modal-mat" id="nv-modal-mat">
+          <span class="nv-modal-spotlight" id="nv-modal-spotlight" aria-hidden="true"></span>
+          <img id="nv-modal-img" src="assets/app-logo.png" alt="" width="512" height="512">
+        </div>
+        <div class="nv-modal-media-toggle" id="nv-modal-media-toggle" hidden>
+          <button type="button" class="nv-media-tab is-active" data-view="preview">Capture</button>
+          <button type="button" class="nv-media-tab" data-view="icon">SkinStrike Badge</button>
+        </div>
+        <p class="nv-modal-plate-note" id="nv-modal-plate-note"></p>
+      </div>
+
+      <div class="nv-modal-body">
+        <div class="nv-modal-top">
+          <span class="nv-modal-index" id="nv-modal-index">Module 01 of 18</span>
+        </div>
+
+        <h2 class="nv-modal-title" id="nv-modal-title">SkinStrike</h2>
+        <p class="nv-modal-meta" id="nv-modal-meta">Rust Workspace &middot; egui + wgpu</p>
+
+        <p class="nv-modal-headline" id="nv-modal-headline"></p>
+        <p class="nv-modal-about" id="nv-modal-about"></p>
+
+        <ul class="nv-modal-features" id="nv-modal-features"></ul>
+
+        <dl class="nv-modal-specs" id="nv-modal-specs"></dl>
+
+        <div class="nv-modal-foot">
+          <button type="button" class="nv-step-btn" id="nv-modal-prev">&larr; Prev</button>
+          <span class="nv-step-counter" id="nv-modal-counter">01 / 18</span>
+          <button type="button" class="nv-step-btn" id="nv-modal-next">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

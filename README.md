@@ -1,123 +1,163 @@
 <p align="center">
-  <img src="docs/branding/SkinStrike.webp" alt="Approved SkinStrike logo" width="160" height="160">
+  <a href="https://gerbzz.github.io/SkinStrike/"><strong>SkinStrike website</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/Gerbzz/SkinStrike/releases/latest">Windows download</a>
+  &nbsp; · &nbsp; <a href="https://gerbzz.github.io/SkinStrike/#ch-timeline">Gallery</a>
+</p>
+
+<p align="center">
+  <img src="docs/branding/SkinStrike.webp" alt="Approved SkinStrike logo" width="144" height="144" />
 </p>
 
 <h1 align="center">SkinStrike</h1>
 
 <p align="center">
-  <a href="https://prowebdevsolutions.com"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/PWDS-logo-orange.svg">
-    <img src="assets/branding/PWDS-logo.png" alt="PWDS company logo" width="120">
-  </picture></a>
+  <strong>Explore a finish in layers — Rust-native 3D PBR texture painting, mesh-map baking, and safe export, paired with a preserved 2D finish editor.</strong>
 </p>
 
-**Explore a finish in layers.**
+<p align="center">
+  Native Rust (egui + wgpu) &nbsp; · &nbsp; Windows x64 &nbsp; · &nbsp; <a href="foundation/subcraft/LICENSE-MIT">MIT / Apache-2.0 (3D foundation)</a> &nbsp; · &nbsp; <a href="https://github.com/Gerbzz/SkinStrike/actions/workflows/release-windows.yml">Windows CI</a> &nbsp; · &nbsp; <a href="PROJECT.md">Architecture</a>
+</p>
 
-## Rust direction and migration status
+<p align="center">
+  <a href="https://gerbzz.github.io/SkinStrike/"><img src="docs/assets/skinstrike-3d-workspace.png" width="100%" alt="SkinStrike 3D foundation displaying the built-in procedural SampleCrate with wood and moss layers, Parts, History, Layers, Properties, and Smart Materials shelf" /></a>
+</p>
 
-- **Target:** A Rust-native 3D texture-authoring application built on the selected SubCraft foundation, starting with CS2 requirements; the legacy 2D editor is not the final selected application.
-- **Current implementation:** The [pinned 3D foundation candidate](docs/FOUNDATION_CANDIDATE.md) is already Rust and has its own explicit entry point. The separate root [Cargo package](Cargo.toml) and [library](src/lib.rs) remain the preserved Rust 2D editor, not an accepted replacement for the 3D target.
-- **Remaining migration:** Complete 3D candidate integration and native workflow/asset acceptance before adoption. This is an unfinished application transition, not a new language port; no automatic legacy-project conversion, completed 3D migration or game-ready output is claimed.
+<p align="center">
+  <sub>Genuine native capture of the SkinStrike 3D foundation (built-in procedural SampleCrate under hosted Mesa software Vulkan; <a href="docs/ACTIVE_3D_SCREENSHOT_PROVENANCE.md">provenance &amp; limits</a>). Not CS2 game assets or verified game-ready output.</sub>
+</p>
 
-## 3D foundation candidate
+## Three core workflows
 
-The primary 3D development candidate is now the preserved full SubCraft 0.1.7 app at `foundation/subcraft`, with explicit entry point `./SkinStrike-3D.ps1`. Run `./SkinStrike-3D.ps1 -Action Info` to inspect its exact source, feature and executable path without building or launching. See [candidate provenance, retained features and acceptance gates](docs/FOUNDATION_CANDIDATE.md).
+<p align="center">
+  <img src="docs/assets/skinstrike-overview.svg" alt="Paint in 3D, Bake & Mask, Export PBR" width="100%" />
+</p>
 
-**Earlier local evaluation (historical):** its native export suite compiled and executed with **18 passing tests** on `7958dc6`. Windows Application Control then blocked a dependency build script for the candidate UI tests (4551); those tests did not compile or execute, and were not retried. The desktop app has not been built or launched locally. See the [exact verification and remaining gate](docs/verification/2026-10-21-subcraft-native-gates.md). Existing root Cargo commands, source, projects and screenshots below belong to the preserved **legacy 2D editor**. No executable or editable project was replaced or converted. The 3D entry point never falls back to that editor.
+## Quick start (Windows x64)
 
-## Active 3D preview
+1. Download **`SkinStrike-windows-x64.zip`** from the [latest GitHub Release](https://github.com/Gerbzz/SkinStrike/releases/latest) and extract it to a local folder.
+2. Verify the download in PowerShell against the release's `SkinStrike-windows-x64.zip.sha256` (or `build-manifest.json`):
+   ```powershell
+   Get-FileHash .\SkinStrike-windows-x64.zip -Algorithm SHA256
+   ```
+3. Run **`Launch-SkinStrike.ps1`** (or open **`SkinStrike.exe`** directly). Candidate runtime state (`data/`, `library/`, `ui-state.ron`) is isolated under `%LOCALAPPDATA%\SkinStrike`, and the upstream auto-updater is disabled.
+4. Open an `.obj`, `.gltf`/`.glb`, `.fbx`, `.usd`, `.ply`, `.stl`, or `.subcraft` file (or start from the built-in demo), layer procedural materials and masks, bake mesh maps, and export textures safely (`persist_noclobber` prevents accidental overwrites).
 
-![Active SkinStrike 3D foundation displaying the built-in procedural crate demo, with wood and moss layers](assets/screenshots/skinstrike-active-3d-demo-c7d7a1a6.png)
+> **Project status & migration scope:** SkinStrike currently houses two clearly separated Rust codebases: the **primary 3D foundation candidate** at `foundation/subcraft/` (derived from **Aalzard/SubCraft 0.8.4**, pinned at `9e0a9696`) and the **preserved legacy 2D finish editor** in the root crate (`Cargo.toml`, `src/`). No automatic conversion from legacy 2D JSON projects to `.subcraft` exists, and Counter-Strike 2 native material round trips remain a separate acceptance gate. See [`PROJECT.md`](PROJECT.md) and [`docs/FOUNDATION_CANDIDATE.md`](docs/FOUNDATION_CANDIDATE.md) for full provenance.
 
-Genuine native capture of the selected 3D foundation at `c7d7a1a6`, built and run in
-[hosted capture run 40234535679](https://github.com/Gerbzz/SkinStrike/actions/runs/40234535679).
-It shows the unmodified built-in procedural sample crate, rendered with Mesa software
-Vulkan under Xvfb—not CS2 assets or a game-ready skin. The candidate's header and title use SkinStrike with the approved artwork;
-upstream source ancestry and legal credits are preserved.
-[Exact source, binary and image provenance](docs/ACTIVE_3D_SCREENSHOT_PROVENANCE.md)
-records the visual inspection and limits. This hosted capture does not resolve the
-separate local Windows Application Control block or establish full workflow acceptance.
-The older 2D screenshots below are retained only as historical references.
+## Inside the workspace
 
-The preserved **legacy 2D editor** lets CS2 creators compose a finish from a base PNG, color, positioned artwork, and hand-painted strokes. Keep an editable project in a local collection, then export a full-resolution PNG for review.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/skinstrike-pbr-pathtracer.jpg"><img src="docs/assets/skinstrike-pbr-pathtracer.jpg" width="100%" alt="Path-traced PBR spheres rendered with clear coat, gold, subsurface, glass, and velvet sheen" /></a>
+      <br/><strong>Real-time PBR &amp; path tracer</strong><br/>
+      SubCraft 0.8.4 engine viewport with clear coat, sheen, anisotropy, subsurface, glass, displacement, HDRI lighting, and F10 path-traced rendering.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/skinstrike-material-shelf.jpg"><img src="docs/assets/skinstrike-material-shelf.jpg" width="100%" alt="Sixty material balls from the procedural and smart material shelf" /></a>
+      <br/><strong>Procedural &amp; smart material shelf</strong><br/>
+      51 procedural materials with Wear, Age, and Dirt sliders, 90 smart materials, material filters, plus `.sbsar` and MaterialCraft graph layers.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/skinstrike-smart-masks.jpg"><img src="docs/assets/skinstrike-smart-masks.jpg" width="100%" alt="Smart mask generators including Dust Occlusion, Ground Dirt, Moss, Edges Scratched, and Oxidation" /></a>
+      <br/><strong>Mesh-map baking &amp; smart masks</strong><br/>
+      Bake Normal, World Normal, AO, Curvature, Thickness, Position, ID, Height, and Bent Normal maps to drive 63 smart masks and wear generators.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/skinstrike-paint-editor.png"><img src="docs/assets/skinstrike-paint-editor.png" width="100%" alt="Preserved Rust 2D SkinStrike editor with paint layer, alpha channel modes, CS2 material intent, and UV reference" /></a>
+      <br/><strong>Preserved 2D finish editor &amp; gallery</strong><br/>
+      Non-destructively retained root crate (`skinstrike-ui` + `skinstrike` CLI) for layered PNG finishes, explicit alpha import, UV guides, and <a href="docs/assets/skinstrike-creator-gallery.png">local collections</a>.
+    </td>
+  </tr>
+</table>
 
-## Legacy 2D editor highlights
+## Development & architecture
 
-- Combine color washes and artwork layers.
-- Paint round-brush strokes on an editable layer, with undo and saved stroke data.
-- Adjust placement, visibility, and opacity.
-- Find saved finishes by collection and title, with covers rendered from each project.
-- Keep an editable source and export a PNG.
+<details>
+<summary><strong>Workspace guide</strong> · 20-crate 3D foundation + preserved 2D finish crate</summary>
 
-## Historical legacy 2D previews — not the selected 3D app
-
-![Historical legacy 2D SkinStrike project library with eight rendered synthetic finish covers](assets/screenshots/skinstrike-creator-gallery-current.png)
-
-![Historical legacy 2D SkinStrike editor displaying a saved synthetic paint layer](assets/screenshots/skinstrike-paint-editor-current.png)
-
-These [genuine native captures](docs/NATIVE_CREATOR_ACCEPTANCE.md) came from tested source `91f558d94e4455fede5eb63a27fc5c63332b006d`. Eight original synthetic local projects supplied the rendered covers; only the screenshots were published. They first appeared on main as [development previews](docs/DEVELOPMENT_CREATOR_PREVIEW.md). The implementation and review are in [PR #1](https://github.com/Gerbzz/SkinStrike/pull/1). The [earlier editor capture](docs/SCREENSHOT_PROVENANCE.md) shows the narrower canvas before this work.
-
-## Legacy 2D status
-
-Image-authoring prototype. Core layer, alpha, project, CLI, and desktop paths have automated coverage. The creator work adds bounded brush strokes and a local visual project library; its hosted Windows tests pass and its two captured native states were visually inspected. The [core persistence review](docs/CORE_PERSISTENCE_ACCEPTANCE.md) records exact-binary save, reopen, export, and error checks. The [acceptance checklist](docs/CREATOR_ACCEPTANCE.md) tracks remaining interaction checks. Valve-compatible material and texture round trips remain unverified; this does not produce a game-ready skin.
-
-## Legacy 2D workflow: a finish from source to export
-
-1. Open a base PNG. SkinStrike reads its dimensions, alpha distribution, and SHA-256 fingerprint.
-2. Add named color washes, artwork PNG layers, or a paint layer. Choose Brush, color, and size to draw on an unlocked visible paint layer. Each stroke is stored with the project and can be undone. Position, scale, rotate, reorder, hide, and adjust layers. Lock a layer to prevent edits; copies start unlocked.
-3. Choose how export alpha is produced: preserve base alpha, use composite coverage, or import a canvas-sized opaque grayscale PNG. Imported gray bytes become alpha bytes exactly, with optional inversion; RGB artwork remains separate.
-4. Optionally import a canvas-sized UV reference PNG. The adjustable guide appears in RGB/RGBA editor views but stays out of the Alpha data view and the exported PNG. It is a 2D alignment aid, not a verified weapon preview.
-5. Save a versioned JSON finish project that embeds the base, artwork, alpha data, UV guide, and paint strokes. Version 2 projects remain portable after their source files are removed; older version 2 projects open with defaults for new fields. Version 1 still needs its original hash-matched base PNG before resaving as version 2. Choose a local library folder, make collection folders, and save the current finish there to get a real rendered cover and reopenable project card.
-6. Export a full-resolution PNG. The export path validates and protects project and source-image destinations. The desktop UI asks before replacing an existing PNG; the CLI requires a new output path.
-
-The desktop UI exposes a project gallery, the finish editor, layer controls, and export paths. The CLI covers the original narrow file workflow; brush and gallery actions currently use the desktop UI or library API.
-
-| File | Role |
+| Path / Package | Role |
 | --- | --- |
-| Source <code>.png</code> | Original input; embedded into a version 2 project on import |
-| Finish project <code>.json</code> | Versioned layers, channel settings, embedded assets, and integrity hashes |
-| Inspection report <code>.json</code> | Dimensions, alpha counts, and source fingerprint |
-| Export <code>.png</code> | Full-resolution image; project and source-image paths are protected |
+| [`foundation/subcraft/apps/subcraft`](foundation/subcraft/apps/subcraft) | Packaged 3D desktop binary (`SkinStrike.exe` under `--features skinstrike-candidate,windows-gui`). |
+| [`foundation/subcraft/crates/ui`](foundation/subcraft/crates/ui) & [`app`](foundation/subcraft/crates/app) | `egui` + `egui_dock` workspace, session state, undoable commands, and SkinStrike candidate isolation/branding. |
+| [`foundation/subcraft/crates/render`](foundation/subcraft/crates/render) | `wgpu` GPU PBR viewport, HDRI studio lighting, post-processing, and path-traced rendering mode. |
+| [`foundation/subcraft/crates/paint`](foundation/subcraft/crates/paint) & [`compositor`](foundation/subcraft/crates/compositor) | Seam-aware 3D/2D UV projection brush engine and per-tile f16 copy-on-write layer compositor (`rayon`). |
+| [`foundation/subcraft/crates/bake`](foundation/subcraft/crates/bake) & [`mesh`](foundation/subcraft/crates/mesh) | BVH mesh-map baker (Normal, AO, Curvature, Thickness, Bent Normal) and OBJ/glTF/FBX/USD/Alembic/PLY/STL loader. |
+| [`foundation/subcraft/crates/materials`](foundation/subcraft/crates/materials), [`assets`](foundation/subcraft/crates/assets), [`sbsar`](foundation/subcraft/crates/sbsar), [`materialcraft`](foundation/subcraft/crates/materialcraft) | Procedural materials, smart masks, `.sbsar` Substance archives, and `.mcmat`/`.mcraft`/`.sbs` graph layers. |
+| [`foundation/subcraft/crates/export`](foundation/subcraft/crates/export) & [`project`](foundation/subcraft/crates/project) | Safe staged no-clobber texture export, `.subcraft` / `.spp` project handling, and engine export templates. |
+| [`foundation/subcraft/apps/subcraft-mcp`](foundation/subcraft/apps/subcraft-mcp) | Headless MCP server and Rhai scripting automation over the texturing engine. |
+| [`Cargo.toml`](Cargo.toml) & [`src/`](src/) | Preserved legacy Rust 2D editor (`skinstrike-ui`, `skinstrike` CLI) for portable v2 JSON 2D finish projects. |
 
-The editor supports undo/redo, background import and export work, cooperative cancellation, and stale-result checks. Gallery cards load in a worker and their covers use the saved project's compositor. An individual PNG decoder call may run until it returns. Imported assets are embedded for portable reopening; the originals are not silently overwritten.
+</details>
 
-## What the legacy 2D UI helps you inspect
+<details>
+<summary><strong>Build and verify on Windows</strong></summary>
 
-The startup window shows the approved SkinStrike logo, a restrained PWDS credit, local collections, searchable project cards, actual rendered covers, and missing/corrupt project states. The editor shows the opened texture, paint and artwork tools, layers, color and alpha views, UV reference overlay, project and export paths, and operation errors. Alpha data view suppresses the colored UV overlay so grayscale values stay readable. The properties panel scrolls in compact windows.
+### Source & branding checks (no compilation required)
 
-Material intent records a target finish-style note for the artist; it does not change pixels or generate a CS2 material. Valve's [Weapon Finishes Guide](https://www.counter-strike.net/workshop/workshopfinishes/) describes style-dependent alpha meanings, and [Workshop Resources](https://www.counter-strike.net/workshop/workshopresources) lists official UV sheets and models. No Valve assets are bundled here. Check actual style, UV placement, wear, shading, and weapon appearance in CS2 Workshop Tools.
+```powershell
+cargo metadata --no-deps --manifest-path Cargo.toml --format-version 1 | Out-Null
+cargo metadata --no-deps --manifest-path foundation/subcraft/Cargo.toml --format-version 1 | Out-Null
+python scripts/check_approved_branding.py
+python foundation/subcraft/scripts/check_skinstrike_branding.py
+./SkinStrike-3D.ps1 -Action Info
+```
 
-## Legacy 2D build and try it
+### Build the 3D foundation (`SkinStrike.exe`, Rust 1.95+)
 
-Use Windows and Rust 1.89 or newer. The first-party desktop app uses egui/eframe; image decoding and PNG writing use Rust libraries. Project saves coordinate through a persistent sibling `.<project-filename>.skinstrike-save.lock` file; keep it in place so participating saves to the same path share an OS lock. Other editors do not participate in this protocol.
+```powershell
+cargo build --locked --manifest-path foundation/subcraft/Cargo.toml -p subcraft --bin subcraft --features skinstrike-candidate,windows-gui --target x86_64-pc-windows-msvc --profile dist
+```
 
-~~~powershell
+### Build & test the preserved 2D editor (Rust 1.89+)
+
+```powershell
 cargo test --locked --features native-ui
 cargo build --locked --features native-ui --bins
 cargo run --locked --features native-ui --bin skinstrike-ui
-~~~
+```
 
-For the CLI, start with a source PNG you own and choose new output filenames:
+CLI commands for the preserved 2D finish workflow:
 
-~~~powershell
+```powershell
 cargo run --locked --bin skinstrike -- inspect <source.png> <new-report.json>
 cargo run --locked --bin skinstrike -- new <source.png> <new-project.json>
 cargo run --locked --bin skinstrike -- add-color <project.json> <name> <r> <g> <b> <opacity>
 cargo run --locked --bin skinstrike -- export <project.json> <new-output.png>
-~~~
+```
 
-Color channels and opacity are integers from 0 to 255. To exercise the new channel and UV workflow with synthetic images, run `cargo run --locked --example channel_uv_smoke -- <new-output-directory>` from this folder. The example produces a decoded export and an offscreen editor render; the latter is not a native-window screenshot.
+</details>
 
-## Legacy 2D scope and next steps
+<details>
+<summary><strong>Preserved 2D workflow, file roles, limits &amp; provenance docs</strong></summary>
 
-SkinStrike offers a simple round brush, without advanced mask painting or pressure-sensitive brush dynamics. It has no rotatable verified weapon preview, Valve material generation, or verified Counter-Strike asset bundle. The tested hosted editor compiled, passed automated tests, and rendered the documented synthetic projects in real native windows. Hands-on interaction review and clean-machine packaging are still pending.
+The preserved legacy 2D editor composes a finish from a base PNG, color washes, positioned artwork PNGs, and hand-painted round-brush strokes, with explicit alpha channel handling (preserve base alpha, composite coverage, or opaque grayscale PNG import), optional UV alignment guide, CS2 material intent metadata, and a local collection gallery ([historical 2D library preview](docs/assets/skinstrike-creator-gallery.png), [native creator acceptance](docs/NATIVE_CREATOR_ACCEPTANCE.md), [core persistence review](docs/CORE_PERSISTENCE_ACCEPTANCE.md)).
 
-Limits: 128 layers, 80 characters per layer name, 4096 pixels per PNG side, 32 MiB per PNG file, 64 megapixels across unique referenced decoded assets, and 256 MiB per project JSON. Preview is capped at 1024 pixels; final export uses the full canvas. Existing PNG replacements are limited to 32 MiB. A Valve-compatible round trip remains a future verification gate.
+| File | Role |
+| --- | --- |
+| Source `.png` | Original input; embedded into a version 2 project on import |
+| Finish project `.json` | Versioned layers, channel settings, embedded assets, and integrity hashes |
+| Inspection report `.json` | Dimensions, alpha counts, and source SHA-256 fingerprint |
+| Export `.png` | Full-resolution output; project and source-image paths are protected |
 
-The [focused foundation review](docs/FOUNDATION_CHOICE_2026-10-15.md) explains why the creator work retains its Rust document and renderer instead of importing a larger photo or 3D painting engine. No code or artwork was copied from those references.
+- **2D limits:** 128 layers, 80 characters per layer name, 4096 px per PNG side, 32 MiB per PNG, 64 MP across unique referenced decoded assets, 256 MiB per project JSON, 1024 px preview cap (full canvas on export). Saves coordinate through a sibling `.<project-filename>.skinstrike-save.lock` file.
+- **CS2 reference:** Valve's [Weapon Finishes Guide](https://www.counter-strike.net/workshop/workshopfinishes/) and [Workshop Resources](https://www.counter-strike.net/workshop/workshopresources). No Valve assets are bundled here; verify final wear, shading, and appearance in CS2 Workshop Tools.
+- **Verification history:** See [`docs/FOUNDATION_CANDIDATE.md`](docs/FOUNDATION_CANDIDATE.md), [`docs/verification/2026-10-21-subcraft-native-gates.md`](docs/verification/2026-10-21-subcraft-native-gates.md), and [`docs/FOUNDATION_CHOICE_2026-10-15.md`](docs/FOUNDATION_CHOICE_2026-10-15.md).
 
-This repository grants no public license for its project source. Third-party crates retain their own licenses.
+</details>
 
-## PWDS brand artwork
+## Releases, licensing & credits
 
-The company mark in this masthead is the existing [official PWDS logo](https://github.com/Gerbzz/PWDS-Website/blob/main/public/prowebdevsolutions-logo.png), with the [official orange display asset](https://prowebdevsolutions.com/images/prowebdevsolutions-logo-orange.svg) for dark backgrounds. Any app logo above it remains the original Strike suite artwork.
+- **Windows CI & verification:** Official portable bundles (`SkinStrike-windows-x64.zip`, `SkinStrike-windows-x64.zip.sha256`, and `build-manifest.json`) are built on `windows-latest` via [`.github/workflows/release-windows.yml`](.github/workflows/release-windows.yml) with Azure Artifact Signing support and Authenticode verification when signing credentials are configured.
+- **3D foundation license & upstream attribution (`foundation/subcraft/`):** Derived from [Aalzard/SubCraft](https://github.com/Aalzard/subcraft) `0.8.4` (`2f235b50`), dual-licensed under [MIT License](foundation/subcraft/LICENSE-MIT) or [Apache License 2.0](foundation/subcraft/LICENSE-APACHE). Bundled third-party notices remain intact: [Inter](https://rsms.me/inter/) font (SIL OFL 1.1), [Phosphor Icons](https://phosphoricons.com) (MIT), and CC0 starter-pack, HDRI environment, and grunge credits (`foundation/subcraft/assets/*/CREDITS-CC0.txt`).
+- **Root repository source (`Cargo.toml`, `src/`):** This root repository grants no public license for its legacy 2D project source. Third-party crates retain their own licenses.
+- **PWDS brand artwork:** Built by [ProWebDevSolutions](https://prowebdevsolutions.com) (`@Gerbzz`). The company mark uses the official [PWDS logo](https://github.com/Gerbzz/PWDS-Website/blob/main/public/prowebdevsolutions-logo.png) and [orange dark-mode mark](https://prowebdevsolutions.com/images/prowebdevsolutions-logo-orange.svg); the SkinStrike app icon above is approved v2 PWDS Strike artwork.
+
+<p align="center">
+  <a href="https://prowebdevsolutions.com"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/PWDS-logo-orange.svg">
+    <img src="assets/branding/PWDS-logo.png" alt="ProWebDevSolutions logo" width="110">
+  </picture></a>
+</p>
