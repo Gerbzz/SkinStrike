@@ -7,7 +7,7 @@
   "version": "0.8.4",
   "upstream": "https://github.com/Aalzard/subcraft.git",
   "upstream_commit": "2f235b5029882f3802634aa6f246f6ba7ac1326e",
-  "candidate_commit": "f319afbe3172ac82ce283d4431c2c1dce10466ec",
+  "candidate_commit": "ac37ecebba405835d409694602b6a67e42ce39d3",
   "stack": "Rust (eframe/egui + wgpu, SubCraft 0.8.4 3D foundation candidate)",
   "binary_name": "SkinStrike.exe",
   "launcher_script": "Launch-SkinStrike.ps1",

@@ -32,7 +32,7 @@ class ApprovedBranding(unittest.TestCase):
     def test_selected_foundation_pin_and_canonical_source(self):
         import subprocess
         contract = json.loads((ROOT/'foundation/candidate.json').read_text(encoding='utf-8'))
-        self.assertEqual(contract['candidate_commit'], '9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c')
+        self.assertEqual(contract['candidate_commit'], 'ac37ecebba405835d409694602b6a67e42ce39d3')
         entry = subprocess.check_output(['git','ls-files','--stage','--','foundation/subcraft'],cwd=ROOT,text=True)
         self.assertEqual(entry.split()[:2], ['160000',contract['candidate_commit']])
         source = ROOT/'foundation/subcraft/assets/branding/SkinStrike.png'

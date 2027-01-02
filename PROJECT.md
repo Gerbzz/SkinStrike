@@ -7,7 +7,7 @@
 SkinStrike currently houses two clearly separated Rust codebases:
 
 1. **Primary 3D Foundation Candidate (`foundation/subcraft/`)**
-   - Git submodule derived from **Aalzard/SubCraft 0.8.4** (`2f235b5029882f3802634aa6f246f6ba7ac1326e`), pinned locally at candidate commit `9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c`.
+   - Git submodule derived from **Aalzard/SubCraft 0.8.4** (`2f235b5029882f3802634aa6f246f6ba7ac1326e`), pinned locally at candidate commit `ac37ecebba405835d409694602b6a67e42ce39d3`.
    - 20-crate Rust workspace (edition 2024, MSRV 1.95, `MIT OR Apache-2.0`) using `egui`/`eframe` + `wgpu` for GPU PBR viewport preview, 3D painting, baking, procedural fills, and texture export.
    - Packaged binary: `SkinStrike.exe` (built from package/bin `subcraft` with `--features skinstrike-candidate,windows-gui --profile dist`), launched via `Launch-SkinStrike.ps1` in portable builds or `./SkinStrike-3D.ps1` during source evaluation.
 2. **Preserved Legacy 2D Editor (`Cargo.toml`, `src/`)**
@@ -20,7 +20,7 @@ SkinStrike currently houses two clearly separated Rust codebases:
 | --- | --- |
 | Upstream foundation | `https://github.com/Aalzard/subcraft.git` |
 | Upstream version / commit | `0.8.4` (`2f235b5029882f3802634aa6f246f6ba7ac1326e`) |
-| Pinned candidate commit | `9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c` |
+| Pinned candidate commit | `ac37ecebba405835d409694602b6a67e42ce39d3` |
 | Previous 0.1.7 baseline | `71e49fde7e4e1dba188a6589c9e5a139d1e3d9d5` (preserved in `foundation/PROVENANCE.json`) |
 | Note on `storytold/*` refs | `foundation/subcraft/Cargo.toml` and `crates/materialcraft/Cargo.toml` pin upstream Rust library crates (`photocraft-psd`, `materialcraft-*`) by commit hash; these are compile-time dependencies, not updater endpoints. |
 

@@ -201,7 +201,7 @@ impl Default for SkinStrikeApp {
             drag_before: None,
             paint_points: Vec::new(),
             paint_layer: None,
-            brush_color: [240, 123, 54],
+            brush_color: [249, 115, 22],
             brush_radius: 12.0,
             redo: Vec::new(),
             selected: None,
@@ -1442,7 +1442,7 @@ impl SkinStrikeApp {
                         title,
                         if self.dirty() { "  * unsaved" } else { "" }
                     ))
-                    .color(Color32::from_rgb(169, 188, 213)),
+                    .color(Color32::from_rgb(255, 255, 255)),
                 );
                 if let Some(doc) = &self.document {
                     ui.label(format!(
@@ -1772,11 +1772,11 @@ impl SkinStrikeApp {
             let area = ui.available_rect_before_wrap();
             let response = ui.interact(area, ui.id().with("canvas"), egui::Sense::click_and_drag());
             let painter = ui.painter_at(area);
-            painter.rect_filled(area, 0.0, Color32::from_rgb(23, 27, 35));
+            painter.rect_filled(area, 0.0, Color32::BLACK);
             let Some((width, height)) = self.document.as_ref().map(|d| (d.width, d.height)) else {
                 painter.text(area.center(), egui::Align2::CENTER_CENTER,
                     "OPEN A BASE PNG\n\nBuild color and artwork layers, then save a portable project.",
-                    egui::FontId::proportional(19.0), Color32::from_rgb(176, 193, 213));
+                    egui::FontId::proportional(19.0), Color32::from_rgb(179, 179, 179));
                 return;
             };
             let fit = (area.width() * 0.9 / width as f32).min(area.height() * 0.9 / height as f32).max(0.001);
@@ -1860,7 +1860,7 @@ impl SkinStrikeApp {
                 if self.texture.is_none() {
                     painter.text(image_rect.center(), egui::Align2::CENTER_CENTER,
                         if self.error.is_some() { "PREVIEW UNAVAILABLE" } else { "Rendering preview..." },
-                        egui::FontId::proportional(17.0), Color32::from_rgb(185, 195, 210));
+                        egui::FontId::proportional(17.0), Color32::from_rgb(179, 179, 179));
                 }
                 if let Some(texture) = &self.texture {
                     painter.image(texture.id(), image_rect,
@@ -1868,18 +1868,18 @@ impl SkinStrikeApp {
                         Color32::WHITE);
                     if self.preview_dirty_at.is_some() || self.preview_job.is_some() {
                         let badge = egui::Rect::from_min_size(image_rect.min, egui::vec2(190.0, 29.0));
-                        painter.rect_filled(badge, 0.0, Color32::from_rgba_unmultiplied(13, 20, 30, 220));
+                        painter.rect_filled(badge, 0.0, Color32::from_rgba_unmultiplied(18, 18, 18, 230));
                         painter.text(badge.min + egui::vec2(9.0, 15.0), egui::Align2::LEFT_CENTER,
-                            "Preview updating...", egui::FontId::proportional(13.0), Color32::LIGHT_BLUE);
+                            "Preview updating...", egui::FontId::proportional(13.0), Color32::from_rgb(251, 146, 60));
                     }
                     if self.view != ViewChannel::Alpha && self.document.as_ref().and_then(|d| d.uv_reference.as_ref()).is_some_and(|r| r.visible && r.opacity > 0)
                         && image_rect.width() > 200.0 && image_rect.height() > 35.0 {
                         let badge = egui::Rect::from_min_size(
                             egui::pos2(image_rect.left() + 4.0, image_rect.bottom() - 28.0),
                             egui::vec2(190.0, 24.0));
-                        painter.rect_filled(badge, 0.0, Color32::from_rgba_unmultiplied(13, 20, 30, 220));
+                        painter.rect_filled(badge, 0.0, Color32::from_rgba_unmultiplied(18, 18, 18, 230));
                         painter.text(badge.min + egui::vec2(8.0, 12.0), egui::Align2::LEFT_CENTER,
-                            "UV GUIDE | PREVIEW ONLY", egui::FontId::proportional(12.0), Color32::LIGHT_BLUE);
+                            "UV GUIDE | PREVIEW ONLY", egui::FontId::proportional(12.0), Color32::from_rgb(251, 146, 60));
                     }
                 }
                 if !self.paint_points.is_empty() {
@@ -1896,7 +1896,7 @@ impl SkinStrikeApp {
                             (self.brush_radius*scale).max(0.5), stroke.color);
                     }
                 }
-                painter.rect_stroke(image_rect, 0.0, egui::Stroke::new(1.0_f32, Color32::from_rgb(99, 121, 146)));
+                painter.rect_stroke(image_rect, 0.0, egui::Stroke::new(1.0_f32, Color32::from_rgb(64, 64, 64)));
             }
             ui.allocate_rect(area, egui::Sense::hover());
         });
@@ -2088,9 +2088,46 @@ impl eframe::App for SkinStrikeApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         if !self.style_ready {
             let mut style = (*ctx.style()).clone();
-            style.visuals = egui::Visuals::dark();
-            style.visuals.selection.bg_fill = Color32::from_rgb(126, 69, 43);
-            style.visuals.widgets.active.bg_fill = Color32::from_rgb(126, 69, 43);
+            let mut visuals = egui::Visuals::dark();
+            let base = Color32::from_rgb(18, 18, 18); // #121212
+            let panel = Color32::from_rgb(24, 24, 24); // #181818
+            let card = Color32::from_rgb(36, 36, 36); // #242424
+            let hover = Color32::from_rgb(40, 40, 40); // #282828
+            let border = Color32::from_rgb(56, 56, 56);
+            let ink = Color32::from_rgb(255, 255, 255); // #FFFFFF
+            let muted = Color32::from_rgb(179, 179, 179); // #B3B3B3
+            let orange = Color32::from_rgb(249, 115, 22); // #F97316
+            let orange_hover = Color32::from_rgb(251, 146, 60); // #FB923C
+            let orange_active = Color32::from_rgb(234, 88, 12); // #EA580C
+            visuals.panel_fill = panel;
+            visuals.window_fill = panel;
+            visuals.faint_bg_color = base;
+            visuals.extreme_bg_color = card;
+            visuals.code_bg_color = card;
+            visuals.hyperlink_color = orange;
+            visuals.selection.bg_fill = orange;
+            visuals.selection.stroke = egui::Stroke::new(1.0_f32, Color32::BLACK);
+            visuals.widgets.noninteractive.bg_fill = panel;
+            visuals.widgets.noninteractive.weak_bg_fill = panel;
+            visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, hover);
+            visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0_f32, muted);
+            visuals.widgets.inactive.bg_fill = card;
+            visuals.widgets.inactive.weak_bg_fill = card;
+            visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0_f32, border);
+            visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0_f32, ink);
+            visuals.widgets.hovered.bg_fill = hover;
+            visuals.widgets.hovered.weak_bg_fill = hover;
+            visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0_f32, orange_hover);
+            visuals.widgets.hovered.fg_stroke = egui::Stroke::new(1.0_f32, ink);
+            visuals.widgets.active.bg_fill = orange_active;
+            visuals.widgets.active.weak_bg_fill = orange_active;
+            visuals.widgets.active.bg_stroke = egui::Stroke::new(1.0_f32, orange);
+            visuals.widgets.active.fg_stroke = egui::Stroke::new(1.0_f32, ink);
+            visuals.widgets.open.bg_fill = card;
+            visuals.widgets.open.weak_bg_fill = card;
+            visuals.widgets.open.bg_stroke = egui::Stroke::new(1.0_f32, orange);
+            visuals.widgets.open.fg_stroke = egui::Stroke::new(1.0_f32, ink);
+            style.visuals = visuals;
             style.spacing.item_spacing = egui::vec2(8.0, 6.0);
             style.spacing.button_padding = egui::vec2(9.0, 5.0);
             style

@@ -4,7 +4,7 @@
   "upstream_url": "https://github.com/Aalzard/subcraft.git",
   "upstream_version": "0.8.4",
   "upstream_commit": "2f235b5029882f3802634aa6f246f6ba7ac1326e",
-  "candidate_commit": "9e0a9696f07dbc95666396b5353ed2f7a9d5cf5c",
+  "candidate_commit": "ac37ecebba405835d409694602b6a67e42ce39d3",
   "source_repository_url": "https://github.com/Gerbzz/SkinStrike.git",
   "source_branch": "foundation/subcraft-v0.8.4",
   "source_path": "foundation/subcraft",
