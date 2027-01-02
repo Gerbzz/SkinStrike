@@ -413,9 +413,24 @@ pub fn tool_button(ui: &mut Ui, icon: &str, selected: bool, tooltip: &str) -> Re
 
 /// Filled accent button for the main action of an area.
 pub fn primary_button(ui: &mut Ui, text: impl Into<String>) -> Response {
-    let text = RichText::new(text.into()).font(theme::font_strong(13.0)).color(Color32::from_rgb(24, 14, 8));
-    let fill = if ui.is_enabled() { ACCENT() } else { BG_3() };
-    ui.add(egui::Button::new(text).fill(fill).stroke(Stroke::NONE).corner_radius(theme::radius()).min_size(egui::vec2(0.0, 28.0)))
+    let enabled = ui.is_enabled();
+    let ink = if enabled { theme::ON_ACCENT() } else { TEXT_FAINT() };
+    let text = RichText::new(text.into()).font(theme::font_strong(13.0)).color(ink);
+    ui.scope(|ui| {
+        let w = &mut ui.visuals_mut().widgets;
+        w.inactive.weak_bg_fill = ACCENT();
+        w.inactive.bg_fill = ACCENT();
+        w.hovered.weak_bg_fill = theme::ACCENT_HOVER();
+        w.hovered.bg_fill = theme::ACCENT_HOVER();
+        w.hovered.bg_stroke = Stroke::NONE;
+        w.hovered.fg_stroke = Stroke::new(1.0, ink);
+        w.active.weak_bg_fill = theme::ACCENT_DIM();
+        w.active.bg_fill = theme::ACCENT_DIM();
+        w.active.bg_stroke = Stroke::NONE;
+        w.active.fg_stroke = Stroke::new(1.0, ink);
+        let fill = if enabled { ACCENT() } else { BG_3() };
+        ui.add(egui::Button::new(text).fill(fill).stroke(Stroke::NONE).corner_radius(theme::radius()).min_size(egui::vec2(0.0, 28.0)))
+    }).inner
 }
 
 /// Outline button (secondary action).

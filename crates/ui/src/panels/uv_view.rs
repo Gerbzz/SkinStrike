@@ -404,7 +404,7 @@ pub fn show(state: &mut UiState, ui: &mut Ui) {
         && state.session.selected_texture_set().albedo_filter == subcraft_image::TextureFilter::Nearest {
         wgpu::FilterMode::Nearest
     } else { wgpu::FilterMode::Linear };
-    painter.rect_filled(rect, 0.0, crate::theme::BG_0());
+    painter.rect_filled(rect, 0.0, Color32::BLACK);
 
     state.sync_gpu();
     if state.uv.material {

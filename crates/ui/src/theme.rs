@@ -1,4 +1,4 @@
-//! Colour themes: Dark (layered charcoal surfaces, one warm accent), Light, a neutral
+//! Colour themes: Dark (Spotify matte neutral charcoal with PWDS Strike Orange accent), Light, a neutral
 //! mid-grey Painter-style theme and Monochrome (greys only). Any of them can take an accent
 //! colour picked by the user (Settings > General > Accent color). Inter for text, Phosphor for icons (both embedded, see
 //! `assets/fonts`).
@@ -113,42 +113,42 @@ const fn rgb(r: u8, g: u8, b: u8) -> Color32 {
     Color32::from_rgb(r, g, b)
 }
 
-// Surfaces, darkest to lightest, on Substance Painter's levels: panel bodies a little lighter than
-// the title / tab strips, darker fields and gaps. The greys keep a faint warm tint (red leads
-// blue by about 3 levels) so the charcoal sits with the orange accent.
+// Spotify Matte Neutral Charcoal + PWDS Strike Orange: zero navy, slate-blue, or purple tint.
+// Viewport void is pure #000000; base strips/gutters are #121212; panels and rails are #181818;
+// elevated cards and inputs are #242424; hover is #282828; primary ink is #FFFFFF; muted is #B3B3B3.
 pub const DARK: Palette = Palette {
     dark: true,
-    bg_0: rgb(34, 33, 31),
-    bg_1: rgb(48, 47, 45),
-    bg_2: rgb(44, 43, 41),
-    bg_3: rgb(59, 58, 56),
-    bg_4: rgb(71, 70, 67),
-    row_bands: [rgb(48, 47, 45), rgb(58, 57, 55)],
-    row_separator: rgb(38, 37, 35),
-    section_bands: [rgb(44, 43, 41), rgb(47, 46, 44)],
-    field: rgb(37, 36, 35),
-    card: rgb(61, 59, 57),
-    card_border: rgb(88, 85, 82),
-    rail: rgb(34, 34, 34),
-    border_soft: rgb(56, 55, 53),
-    border: rgb(39, 38, 36),
-    border_strong: rgb(80, 77, 74),
-    text: rgb(204, 203, 199),
-    text_dim: rgb(172, 171, 167),
-    text_faint: rgb(128, 127, 124),
-    accent: rgb(218, 145, 56),
-    accent_hover: rgb(232, 164, 79),
-    accent_soft: rgb(70, 62, 52),
-    accent_dim: rgb(113, 81, 40),
-    on_accent: rgb(34, 33, 31),
+    bg_0: rgb(18, 18, 18),
+    bg_1: rgb(24, 24, 24),
+    bg_2: rgb(18, 18, 18),
+    bg_3: rgb(36, 36, 36),
+    bg_4: rgb(40, 40, 40),
+    row_bands: [rgb(24, 24, 24), rgb(34, 34, 34)],
+    row_separator: rgb(18, 18, 18),
+    section_bands: [rgb(18, 18, 18), rgb(24, 24, 24)],
+    field: rgb(36, 36, 36),
+    card: rgb(36, 36, 36),
+    card_border: rgb(56, 56, 56),
+    rail: rgb(0, 0, 0),
+    border_soft: rgb(40, 40, 40),
+    border: rgb(18, 18, 18),
+    border_strong: rgb(64, 64, 64),
+    text: rgb(255, 255, 255),
+    text_dim: rgb(179, 179, 179),
+    text_faint: rgb(128, 128, 128),
+    accent: rgb(249, 115, 22),
+    accent_hover: rgb(251, 146, 60),
+    accent_soft: rgb(58, 33, 18),
+    accent_dim: rgb(234, 88, 12),
+    on_accent: rgb(0, 0, 0),
     warning: rgb(240, 196, 110),
     error: rgb(235, 110, 100),
     egui_error: None,
     success: rgb(124, 196, 124),
     folder: rgb(226, 184, 98),
-    folder_band: rgb(46, 44, 41),
-    tree_line: rgb(104, 90, 64),
-    shadow_alpha: [110, 90],
+    folder_band: rgb(30, 30, 30),
+    tree_line: rgb(110, 74, 42),
+    shadow_alpha: [140, 110],
     radius: 4,
 };
 
@@ -703,6 +703,8 @@ pub fn visuals(p: &Palette) -> Visuals {
     w.active.bg_fill = p.accent_dim;
     w.active.weak_bg_fill = p.accent_dim;
     w.active.bg_stroke = Stroke::new(1.0, p.accent);
+    // egui derives strong_text_color() from widgets.active.fg_stroke, so keep it on p.text
+    // while primary_button scopes ON_ACCENT (#000000) for filled orange CTAs.
     w.active.fg_stroke = Stroke::new(1.5, p.text);
     w.active.expansion = 0.0;
 
@@ -976,15 +978,22 @@ mod tests {
         assert!(flat.nw < visuals(&DARK).widgets.inactive.corner_radius.nw, "Painter-style controls are flatter");
     }
 
-    /// The dark theme is the look SubCraft had before themes.
+    /// The dark theme uses Spotify Matte Neutral Charcoal + PWDS Strike Orange.
     #[test]
-    fn the_dark_theme_keeps_the_previous_colours() {
-        assert_eq!(DARK.bg_1, Color32::from_rgb(48, 47, 45));
-        assert_eq!(DARK.bg_0, Color32::from_rgb(34, 33, 31));
-        assert_eq!(DARK.text, Color32::from_rgb(204, 203, 199));
-        assert_eq!(DARK.accent, Color32::from_rgb(218, 145, 56));
-        assert_eq!(DARK.accent_soft, Color32::from_rgb(70, 62, 52));
-        assert_eq!(DARK.on_accent, DARK.bg_0);
+    fn the_dark_theme_uses_spotify_matte_charcoal_and_strike_orange() {
+        assert_eq!(DARK.bg_0, Color32::from_rgb(18, 18, 18));
+        assert_eq!(DARK.bg_1, Color32::from_rgb(24, 24, 24));
+        assert_eq!(DARK.bg_2, Color32::from_rgb(18, 18, 18));
+        assert_eq!(DARK.bg_3, Color32::from_rgb(36, 36, 36));
+        assert_eq!(DARK.bg_4, Color32::from_rgb(40, 40, 40));
+        assert_eq!(DARK.field, Color32::from_rgb(36, 36, 36));
+        assert_eq!(DARK.card, Color32::from_rgb(36, 36, 36));
+        assert_eq!(DARK.text, Color32::from_rgb(255, 255, 255));
+        assert_eq!(DARK.text_dim, Color32::from_rgb(179, 179, 179));
+        assert_eq!(DARK.accent, Color32::from_rgb(249, 115, 22));
+        assert_eq!(DARK.accent_hover, Color32::from_rgb(251, 146, 60));
+        assert_eq!(DARK.accent_dim, Color32::from_rgb(234, 88, 12));
+        assert_eq!(DARK.on_accent, Color32::from_rgb(0, 0, 0));
         assert_eq!(DARK.radius, RADIUS);
         assert_eq!(ThemeKind::default(), ThemeKind::Dark);
         // QA 2026-11: egui's error text had turned from its red to the palette's softer red.

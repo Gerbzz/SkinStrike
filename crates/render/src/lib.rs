@@ -324,7 +324,7 @@ impl ViewParams {
             environment: EnvironmentParams::default(),
             exposure: 1.0,
             height_scale: 0.02,
-            background: [0.018, 0.019, 0.022],
+            background: [0.0, 0.0, 0.0],
             background_top: None,
             antialias: true,
             taa_frame: 0,

@@ -62,7 +62,8 @@ fn quiet_actions_have_soft_corners_muted_text_and_a_readable_hit_target() {
     });
     out.textures_delta.clear();
     assert!(bounds.height() >= 28.0);
-    assert!(theme::TEXT().r() <= 210 && theme::TEXT().b() <= 220);
+    assert_eq!(theme::TEXT(), egui::Color32::from_rgb(255, 255, 255));
+    assert_eq!(theme::TEXT_DIM(), egui::Color32::from_rgb(179, 179, 179));
     let background = out
         .shapes
         .iter()

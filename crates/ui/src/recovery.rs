@@ -21,8 +21,8 @@ pub const HISTORY_STEPS_RANGE: std::ops::RangeInclusive<u32> = 20..=1000;
 /// The default before 85%: preferences still on it move to the new default once.
 const OLD_DEFAULT_UI_SIZE: u32 = 95;
 pub const UI_SIZE_RANGE: std::ops::RangeInclusive<u32> = 75..=150;
-/// The 3D view's plain background (linear RGB), as before the setting existed.
-pub const DEFAULT_BACKGROUND: [f32; 3] = [0.018, 0.019, 0.022];
+/// The 3D view's plain background (linear RGB): pure #000000 matte viewport void.
+pub const DEFAULT_BACKGROUND: [f32; 3] = [0.0, 0.0, 0.0];
 
 /// The pages of the Settings window (Painter: General, Shortcuts, Libraries).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

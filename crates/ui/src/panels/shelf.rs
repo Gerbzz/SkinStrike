@@ -2857,7 +2857,7 @@ fn render_composited(state: &mut UiState, ctx: &egui::Context, rs: &subcraft_ren
     let eye = if kind == SceneKind::GeneratorCube { Vec3::new(2.3, 1.9, 2.6) } else { Vec3::new(0.0, 0.3, 3.4) };
     let view = Mat4::look_at_rh(eye, Vec3::ZERO, Vec3::Y);
     let mut params = ViewParams::new(view, Mat4::perspective_rh(38f32.to_radians(), 1.0, 0.1, 50.0));
-    params.background = [0.035, 0.036, 0.04];
+    params.background = [0.0, 0.0, 0.0];
     if let Some(i) = env_index {
         let mut uploaded = None;
         apply_environment(&state.library, i, 0.0, 1.0, &mut params, renderer, &mut uploaded, &rs.device, &rs.queue);

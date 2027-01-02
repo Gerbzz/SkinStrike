@@ -2742,7 +2742,7 @@ impl eframe::App for SubcraftApp {
                 .exact_size(48.0)
                 .resizable(false)
                 .show_separator_line(false)
-                .frame(egui::Frame::new().fill(theme::BG_2()).inner_margin(egui::Margin::symmetric(4, 0)))
+                .frame(egui::Frame::new().fill(theme::BG_1()).inner_margin(egui::Margin::symmetric(4, 0)))
                 .show(ui, |ui| self.tool_rail(ui));
         }
         self.mark("bars");

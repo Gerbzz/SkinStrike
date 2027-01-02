@@ -39,25 +39,43 @@ fn ui_punctuation_is_covered() {
 #[test]
 fn app_icon_is_the_app_artwork() {
     let icon = theme::app_icon();
-    assert_eq!((icon.width, icon.height), (128, 128));
-    assert_eq!(icon.rgba.len(), 128 * 128 * 4);
-    let px = |x: usize, y: usize| &icon.rgba[(y * 128 + x) * 4..(y * 128 + x) * 4 + 4];
-    // A flat orange square (#FF7800) with the white ribbon-star mark; no rounded corners.
-    let corner = px(0, 0);
-    assert!(corner[3] == 255 && corner[0] >= 250 && (110..=130).contains(&corner[1]) && corner[2] < 12, "flat orange corner: {corner:?}");
-    let bg = px(64, 6);
-    assert!(bg[3] == 255 && bg[0] > 230 && bg[1] > 80 && bg[1] < 140 && bg[2] < 40, "orange background: {bg:?}");
-    let mark = px(64, 90); // inside the lower ribbon of the S
-    assert!(mark[0] > 240 && mark[1] > 240 && mark[2] > 240, "white mark: {mark:?}");
+    #[cfg(feature = "skinstrike-candidate")]
+    {
+        assert_eq!((icon.width, icon.height), (512, 512));
+        assert_eq!(icon.rgba.len(), 512 * 512 * 4);
+        assert_eq!(icon.rgba[3], 0, "approved SkinStrike icon has transparent corners");
+    }
+    #[cfg(not(feature = "skinstrike-candidate"))]
+    {
+        assert_eq!((icon.width, icon.height), (128, 128));
+        assert_eq!(icon.rgba.len(), 128 * 128 * 4);
+        let px = |x: usize, y: usize| &icon.rgba[(y * 128 + x) * 4..(y * 128 + x) * 4 + 4];
+        // A flat orange square (#FF7800) with the white ribbon-star mark; no rounded corners.
+        let corner = px(0, 0);
+        assert!(corner[3] == 255 && corner[0] >= 250 && (110..=130).contains(&corner[1]) && corner[2] < 12, "flat orange corner: {corner:?}");
+        let bg = px(64, 6);
+        assert!(bg[3] == 255 && bg[0] > 230 && bg[1] > 80 && bg[1] < 140 && bg[2] < 40, "orange background: {bg:?}");
+        let mark = px(64, 90); // inside the lower ribbon of the S
+        assert!(mark[0] > 240 && mark[1] > 240 && mark[2] > 240, "white mark: {mark:?}");
+    }
 }
 
 #[test]
 fn header_logo_is_a_small_square_texture_that_is_cached() {
     let ctx = context();
-    let first = theme::brand_mark(&ctx);
-    let second = theme::brand_mark(&ctx);
+    let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(24.0, 24.0));
+    #[cfg(feature = "skinstrike-candidate")]
+    let (cache_id, expected_size) = (egui::Id::new(("skinstrike-approved-header-logo", 24u32)), [24, 24]);
+    #[cfg(not(feature = "skinstrike-candidate"))]
+    let (cache_id, expected_size) = (egui::Id::new("subcraft-brand-mark"), [96, 96]);
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| theme::brand_mark(ui, rect));
+    out.textures_delta.clear();
+    let first = ctx.data(|d| d.get_temp::<egui::TextureHandle>(cache_id)).expect("logo texture cached");
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| theme::brand_mark(ui, rect));
+    out.textures_delta.clear();
+    let second = ctx.data(|d| d.get_temp::<egui::TextureHandle>(cache_id)).expect("logo texture reused");
     assert_eq!(first.id(), second.id(), "uploaded once per context");
-    assert_eq!(first.size(), [96, 96]);
+    assert_eq!(first.size(), expected_size);
 }
 
 #[test]
@@ -68,11 +86,10 @@ fn the_tinted_palette_is_still_dark_and_text_keeps_its_contrast() {
         ("FIELD", theme::FIELD()), ("CARD", theme::CARD()), ("BORDER", theme::BORDER()), ("BORDER_STRONG", theme::BORDER_STRONG()),
         ("ROW_BAND", theme::ROW_BANDS()[1]), ("SECTION_BAND", theme::SECTION_BANDS()[1])] {
         assert!(lightness(c) < 0.36, "{name} {c:?} must stay clearly dark");
-        let sat = { let (mx, mn) = (f32::from(c.r().max(c.g()).max(c.b())), f32::from(c.r().min(c.g()).min(c.b()))); (mx - mn) / (mx + mn) };
-        assert!(sat < 0.12, "{name} {c:?} stays neutral (saturation {sat:.3})");
+        assert!(c.r() == c.g() && c.g() == c.b(), "{name} {c:?} must be strictly neutral charcoal (zero tint)");
     }
-    // The panel grey the user picked (#2a2a2a to #2b2b2b, lightness ~0.165) is within a few levels of BG_1/BG_2.
-    assert!(lightness(theme::BG_1()) > 0.12 && lightness(theme::BG_2()) < 0.20);
+    // Spotify matte neutral charcoal hierarchy: #121212 base, #181818 panels, #242424 elevated, #282828 hover.
+    assert!(lightness(theme::BG_0()) < lightness(theme::BG_1()) && lightness(theme::BG_1()) < lightness(theme::BG_3()) && lightness(theme::BG_3()) < lightness(theme::BG_4()));
 }
 
 #[test]
@@ -90,11 +107,9 @@ fn charcoal_theme_has_readable_muted_text_and_thin_round_sliders() {
             assert!((luminance(fg) + 0.05) / (luminance(bg) + 0.05) >= 4.5, "small labels remain legible");
         }
     }
-    // The charcoal carries a faint warm tint (hue ~25 degrees, ~5% saturation): red leads blue by a
-    // few levels, never enough to read as brown or orange.
+    // Spotify matte neutral charcoal has strictly zero colour tint on chrome surfaces.
     for bg in [theme::BG_0(), theme::BG_1(), theme::BG_2(), theme::BG_3(), theme::BG_4()] {
-        let spread = i16::from(bg.r()) - i16::from(bg.b());
-        assert!((1..=8).contains(&spread), "surface {bg:?} is tinted slightly towards orange, got spread {spread}");
+        assert!(bg.r() == bg.g() && bg.g() == bg.b(), "surface {bg:?} must stay strictly neutral charcoal");
     }
     let selection = &style.visuals.selection;
     let a = luminance(selection.bg_fill);
